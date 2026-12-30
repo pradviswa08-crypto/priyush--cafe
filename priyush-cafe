@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+ <meta charset="UTF-8" />
+ <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+ <title>Tea Shop App</title>
+ <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+ <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+ <style>
+   :root {
+     --bg: #fdf8f3; --card: #ffffff; --ink: #2b1d14; --muted: #6e5647;
+     --accent: #9a4b1f; --accent-2: #d98a3c; --line: #ead9c8;
+     --ok: #1f7a4c; --warn: #b54708; --danger: #b42318;
+   }
+   * { box-sizing: border-box; }
+   body { margin: 0; font-family: system-ui, -apple-system, "Noto Sans Tamil", "Noto Sans Telugu", "Noto Sans Devanagari", "Noto Sans Kannada", sans-serif; background: var(--bg); color: var(--ink); }
+   header {
+     position: sticky; top: 0; z-index: 10; background: #3b1f12; color: #fff;
+     padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+   }
+   .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+   .logo { width: 38px; height: 38px; border-radius: 10px; background: var(--accent-2); color: #2b1d14; display: grid; place-items: center; font-size: 20px; }
+   select, input, button, a.btn { font: inherit; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+   button, a.btn { background: var(--accent); color: #fff; border: none; cursor: pointer; font-weight: 600; }
+   button.secondary, a.btn.secondary { background: #efe3d6; color: var(--ink); border: 1px solid var(--line); }
+   button.okbtn { background: var(--ok); }
+   button.warnbtn { background: var(--warn); }
+   button.dangerbtn { background: var(--danger); }
+   main { max-width: 1060px; margin: 18px auto; padding: 0 14px 56px; }
+   .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); }
+   .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+   .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+   .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+   .tab.active { outline: 2px solid var(--accent-2); }
+   table { width: 100%; border-collapse: collapse; font-size: 14px; }
+   th, td { border-bottom: 1px solid var(--line); padding: 8px; text-align: left; vertical-align: middle; }
+   .ok { color: var(--ok); font-weight: 700; }
+   .warn { color: var(--warn); font-weight: 700; }
+   .danger { color: var(--danger); font-weight: 700; }
+   .hidden { display: none; }
+   .note { font-size: 13px; color: var(--muted); }
+   .badge { padding: 3px 9px; border-radius: 999px; font-size: 12px; background: #264d36; color: #d8f8e5; }
+   .pay-box { margin-top: 14px; padding: 14px; border: 1px dashed var(--accent); border-radius: 12px; background: #fffaf4; }
+   .qr-pair { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: 14px; }
+   .qr-box { border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-align: center; background: #fffaf4; }
+   .qr-box canvas { max-width: 200px; width: 100%; height: auto; border-radius: 8px; }
+   .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: none; place-items: center; z-index: 50; padding: 16px; }
+   .modal.open { display: grid; }
+   .modal-card { background: #fff; color: var(--ink); border-radius: 14px; padding: 18px; max-width: 360px; width: 100%; text-align: center; }
+   .alarm-card { border: 3px solid var(--danger); background: #fef3f2; animation: pulseAlarm 0.55s infinite alternate; }
+   @keyframes pulseAlarm {
+     from { transform: scale(1); box-shadow: 0 0 0 rgba(180,35,24,0.2); }
+     to { transform: scale(1.02); box-shadow: 0 0 24px rgba(180,35,24,0.55); }
+   }
+   .alarm-banner { border: 2px solid var(--danger); background: #fef3f2; color: var(--danger); }
+   .ok-banner { border: 2px solid var(--ok); background: #ecfdf3; color: var(--ok); }
+   .info-banner { border: 2px solid var(--accent); background: #fffaf4; color: var(--ink); }
+   video { width: 100%; max-width: 360px; border-radius: 12px; border: 2px solid var(--accent); background: #000; }
+   .box-sub { border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-top: 12px; background: #fffaf4; }
+ </style>
+</head>
+<body>
+ <header>
+   <div class="brand">
+     <div class="logo">☕</div>
+     <div>
+       <div id="t_title">Tea Shop App</div>
+       <div class="row" style="gap:6px">
+         <span class="badge" id="syncBadge">Local Mode</span>
+         <span class="note" style="color:#f4dec7">Pay Order + Shop QR</span>
+       </div>
+     </div>
+   </div>
+   <div class="row">
+     <select id="langSelect" aria-label="Language">
+       <option value="ta">தமிழ்</option>
+       <option value="en">English</option>
+       <option value="te">తెలుగు</option>
+       <option value="hi">हिंदी</option>
+       <option value="kn">ಕನ್ನಡ</option>
+     </select>
+     <button class="secondary" onclick="showView('home')" id="btnHome">முகப்பு</button>
+   </div>
+ </header>
+ 
+ <main>
+   <!-- Live Staff Scan Alert Banner (Visible to Shopkeeper & Admin) -->
+   <div id="staffScanLiveBanner" class="card info-banner hidden">
+     <div class="row" style="justify-content:space-between">
+       <div>
+         <div class="ok">🔔 ஸ்டாஃப் ஸ்கேன் ஆகிவிட்டது! (Staff Scanned)</div>
+         <div id="staffScanLiveText" style="font-weight:700;margin-top:4px"></div>
+       </div>
+       <div class="row">
+         <button class="okbtn" onclick="triggerScanSuccessFeedback()">🔊 Sound</button>
+         <button class="secondary" onclick="dismissStaffScanBanner()">OK</button>
+       </div>
+     </div>
+   </div>
+ 
+   <!-- Shopkeeper Live New Customer Order Banner -->
+   <div id="shopOrderAlertBanner" class="card ok-banner hidden">
+     <div class="row" style="justify-content:space-between">
+       <div>
+         <div class="ok">🛎️ புதிய கஸ்டமர் ஆர்டர் வந்திருக்கு!</div>
+         <div id="shopOrderAlertText" style="font-weight:600;margin-top:4px"></div>
+       </div>
+       <div class="row">
+         <button class="okbtn" onclick="showView('shopkeeper')">Orders பார்க்க</button>
+         <button class="secondary" onclick="dismissShopOrderBanner()">OK</button>
+       </div>
+     </div>
+   </div>
+ 
+   <!-- Admin Quota Exceeded Live Alarm Banner -->
+   <div id="adminAlarmBanner" class="card alarm-banner hidden">
+     <div class="row" style="justify-content:space-between">
+       <div>
+         <div class="danger">🚨 QUOTA LIMIT EXCEEDED ALARM!</div>
+         <div id="adminAlarmText" style="font-weight:600;margin-top:4px"></div>
+       </div>
+       <div class="row">
+         <button class="dangerbtn" onclick="triggerAlarmFeedback()">🔊 Replay Alarm</button>
+         <button class="secondary" onclick="dismissAdminAlarmBanner()">Acknowledge</button>
+       </div>
+     </div>
+   </div>
+ 
+   <!-- Last Amount Banner -->
+   <div id="lastOrderBanner" class="card hidden" style="background:#fffaf4;border-color:var(--accent)">
+     <div class="row" style="justify-content:space-between">
+       <div><b id="lblLastOrder">கடைசி ஆர்டர்:</b> <span id="bannerOrderId"></span> — <b>₹<span id="bannerAmount">0</span></b></div>
+       <div class="row">
+         <button class="secondary" onclick="copyUpiId()">Copy UPI ID</button>
+         <button class="btn" onclick="openUpiAppManual('gpay')">Open GPay</button>
+       </div>
+     </div>
+   </div>
+ 
+   <!-- HOME -->
+   <section id="view-home" class="grid">
+     <div class="card">
+       <h3 id="hStaffLogin">ஸ்டாஃப் லாகின்</h3>
+       <div class="row" style="margin-bottom:8px">
+         <input id="staffName" placeholder="பெயர் / Name" />
+         <input id="staffId" placeholder="ID Number" />
+       </div>
+       <button onclick="loginStaff()" id="btnStaffEnter">உள்ளே செல்ல</button>
+     </div>
+ 
+     <div class="card">
+       <h3>ஷாப் கீப்பர் — Customer Menu</h3>
+       <p class="note">கடையில் வேலை செய்ற ஷாப் கீப்பர் நேரடியாக Customer Menu, Live Customer Orders, Staff Scan List மற்றும் Staff Menu பயன்படுத்த.</p>
+       <button class="okbtn" onclick="showView('shopkeeper')">Customer Menu திறக்க</button>
+     </div>
+ 
+     <div class="card">
+       <h3 id="hAdminLogin">Admin (கணக்கு & Settings)</h3>
+       <div class="row" style="margin-bottom:8px">
+         <input id="adminPass" type="password" placeholder="Password" />
+       </div>
+       <button onclick="loginAdmin()">Admin Login</button>
+     </div>
+   </section>
+ 
+   <!-- SHOPKEEPER COUNTER -->
+   <section id="view-shopkeeper" class="hidden">
+     <div class="card">
+       <div class="row" style="justify-content:space-between">
+         <div>
+           <h3 style="margin:0">ஷாப் கீப்பர் — Customer Menu & Live Orders</h3>
+           <div class="note">Google Lens வழியாக வந்த கஸ்டமர் ஆர்டர்கள் மற்றும் ஸ்டாஃப் ஸ்கேன் லிஸ்ட் கீழே நேரடியாகத் தெரியும்.</div>
+         </div>
+         <button class="secondary" onclick="showView('home')">முகப்பு</button>
+       </div>
+ 
+       <div class="box-sub">
+         <div class="row" style="justify-content:space-between;margin-bottom:8px">
+           <h4 style="margin:0">Live Customer Orders (Today)</h4>
+           <div class="note" id="shopkeeperOrderSummary"></div>
+         </div>
+         <table>
+           <thead>
+             <tr>
+               <th>Order ID</th>
+               <th>Time</th>
+               <th>Items (டீ / காபி / ஸ்நாக்ஸ்)</th>
+               <th>Amount</th>
+               <th>QR</th>
+               <th>Status</th>
+             </tr>
+           </thead>
+           <tbody id="shopkeeperOrdersBody"></tbody>
+         </table>
+       </div>
+ 
+       <div class="box-sub">
+         <div class="row" style="justify-content:space-between;margin-bottom:8px">
+           <h4 style="margin:0">Staff Scan List (யார் யார் ஸ்கேன் பண்ணாங்க)</h4>
+           <button class="warnbtn" onclick="resetStaffScanFeed()">Reset Scan List</button>
+         </div>
+         <table>
+           <thead>
+             <tr>
+               <th>Time</th>
+               <th>Staff Name (ID)</th>
+               <th>Item</th>
+               <th>Count</th>
+             </tr>
+           </thead>
+           <tbody id="shopkeeperStaffScanBody"></tbody>
+         </table>
+       </div>
+ 
+       <hr style="border:none;border-top:1px solid var(--line);margin:14px 0" />
+       <div id="shopkeeperMenuList"></div>
+       <hr style="border:none;border-top:1px solid var(--line);margin:12px 0" />
+       <div class="row" style="justify-content:space-between">
+         <div><b>Total: ₹<span id="shopkeeperCartTotal">0</span></b></div>
+         <button onclick="payOrderFromShopkeeper()">Create Order & Amount QR</button>
+       </div>
+ 
+       <div class="box-sub" style="margin-top:18px">
+         <div class="row" style="justify-content:space-between">
+           <h4 style="margin:0">Staff Menu — Local / No-Phone Workers</h4>
+           <button class="warnbtn" onclick="resetNoPhoneStaffMenu()">Reset Staff Menu (0)</button>
+         </div>
+         <p class="note">மொபைல் இல்லாத ஸ்டாஃப்-க்கு <b>Add (+1)</b> கொடுத்தால் ஆட் அலாரம்/வைப்ரேஷன் வந்து <b>Local / No-Phone Workers (NO-PHONE-STAFF)</b> கணக்கில் சேரும்.</p>
+         <div id="shopkeeperNoPhoneStaffMenu"></div>
+         <p id="shopkeeperNoPhoneMsg" style="margin-top:8px"></p>
+       </div>
+     </div>
+   </section>
+ 
+   <!-- STAFF -->
+   <section id="view-staff" class="hidden">
+     <div class="card">
+       <div class="row" style="justify-content:space-between">
+         <div>
+           <h3 id="staffWelcome"></h3>
+           <div id="staffQuotaStatus" class="note"></div>
+         </div>
+         <button class="secondary" onclick="logoutStaff()">Logout</button>
+       </div>
+       <hr style="border:none;border-top:1px solid var(--line);margin:12px 0" />
+       <div class="row">
+         <select id="claimKind"></select>
+         <button onclick="startStaffScanner()">📷 Scan Staff QR</button>
+         <button class="secondary" onclick="stopScanner()">Stop Camera</button>
+       </div>
+       <div id="scannerBox" class="hidden" style="margin-top:12px">
+         <video id="qrVideo" playsinline muted></video>
+         <canvas id="scanCanvas" class="hidden"></canvas>
+       </div>
+       <div id="staffSuccessBox" class="box-sub ok-banner hidden" style="margin-top:12px">
+         <div class="ok">🔔 ஸ்கேன் ஆகிவிட்டது! (Scan Confirmed)</div>
+         <div id="staffSuccessDetail" style="margin-top:4px;font-weight:600"></div>
+         <button class="okbtn" style="margin-top:8px" onclick="hideStaffSuccess()">OK</button>
+       </div>
+       <div id="staffAlertBox" class="box-sub alarm-banner hidden" style="margin-top:12px">
+         <div class="danger">🚨 எல்லை மீறிய கோரிக்கை (Quota Limit Reached)!</div>
+         <div id="staffAlertDetail" style="margin-top:4px;font-weight:600"></div>
+         <button class="secondary" style="margin-top:8px" onclick="hideStaffAlert()">OK</button>
+       </div>
+       <p id="staffMsg" style="margin-top:10px"></p>
+     </div>
+   </section>
+ 
+   <!-- CUSTOMER -->
+   <section id="view-customer" class="hidden">
+     <div class="card">
+       <h3 id="hCustomerMenuTitle">Customer Menu</h3>
+       <div id="customerMenuList"></div>
+       <hr style="border:none;border-top:1px solid var(--line);margin:12px 0" />
+       <div class="row" style="justify-content:space-between">
+         <div><b>Total: ₹<span id="cartTotal">0</span></b></div>
+         <button onclick="payOrderCustomer()">Pay Order</button>
+       </div>
+ 
+       <div id="paymentFallbackBox" class="pay-box hidden">
+         <div><b>Order ID:</b> <span id="lastOrderId"></span> | <b>Amount: ₹<span id="payAmountText">0</span></b></div>
+         <div style="margin-top:4px"><b>UPI ID:</b> <span id="payUpiText"></span></div>
+         <p class="note" id="lblUpiHint">UPI ID காப்பி ஆகிவிட்டது. Google Pay திறந்ததும் உள்ளே சென்று Scan QR அல்லது Pay by UPI ID மூலம் கைமுறையாகப் பணம் கட்டவும்.</p>
+         <div class="row" style="margin-top:8px">
+           <button id="gpayBtn" class="btn" onclick="openUpiAppManual('gpay')">GPay</button>
+           <button id="phonepeBtn" class="btn secondary" onclick="openUpiAppManual('phonepe')">PhonePe</button>
+           <button id="paytmBtn" class="btn secondary" onclick="openUpiAppManual('paytm')">Paytm</button>
+           <button class="secondary" onclick="copyUpiId()">Copy UPI ID</button>
+         </div>
+       </div>
+     </div>
+   </section>
+ 
+   <!-- ADMIN -->
+   <section id="view-admin" class="hidden">
+     <div class="tabs">
+       <button class="tab active" onclick="switchAdminTab('customer', this)">Customer லிஸ்ட் & Amount QR</button>
+       <button class="tab secondary" onclick="switchAdminTab('overall', this)">Overall கணக்கு</button>
+       <button class="tab secondary" onclick="switchAdminTab('staff', this)">Staff லிஸ்ட்</button>
+       <button class="tab secondary" onclick="switchAdminTab('qr', this)">Shop QR Codes</button>
+       <button class="tab secondary" onclick="switchAdminTab('settings', this)">Settings</button>
+     </div>
+ 
+     <div id="admin-customer" class="card">
+       <h3>Customer Orders (Auto-Generated Amount QR)</h3>
+       <table>
+         <thead>
+           <tr>
+             <th>Order ID</th>
+             <th>Time</th>
+             <th>Items</th>
+             <th>Amount</th>
+             <th>Amount QR</th>
+             <th>Status</th>
+           </tr>
+         </thead>
+         <tbody id="customerReportBody"></tbody>
+       </table>
+     </div>
+ 
+     <div id="admin-overall" class="card hidden">
+       <h3>Overall Summary</h3>
+       <table>
+         <thead><tr><th>Metric</th><th>Value</th></tr></thead>
+         <tbody id="overallBody"></tbody>
+       </table>
+     </div>
+ 
+     <div id="admin-staff" class="card hidden">
+       <h3>Staff Usage & Quota Alerts (Today)</h3>
+       <table>
+         <thead><tr><th>Name</th><th>ID</th><th>Usage</th></tr></thead>
+         <tbody id="staffReportBody"></tbody>
+       </table>
+       <div class="row" style="justify-content:space-between;margin-top:16px">
+         <h4 style="margin:0">Live Staff Scan Log (Today)</h4>
+         <button class="warnbtn" onclick="resetStaffScanFeed()">Reset Scan List</button>
+       </div>
+       <table>
+         <thead><tr><th>Time</th><th>Staff</th><th>Item</th><th>Count</th></tr></thead>
+         <tbody id="adminStaffScanBody"></tbody>
+       </table>
+       <h4 style="margin-top:16px">Quota Exceeded Alerts (Today)</h4>
+       <table>
+         <thead><tr><th>Time</th><th>Staff</th><th>Item</th><th>Usage</th><th>Action</th></tr></thead>
+         <tbody id="quotaAlertBody"></tbody>
+       </table>
+     </div>
+ 
+     <div id="admin-qr" class="card hidden">
+       <h3>Separate QR Codes (No Merge)</h3>
+       <div class="qr-pair">
+         <div class="qr-box">
+           <div><b>Staff Only QR Code</b></div>
+           <canvas id="staffQrCanvas" width="220" height="220"></canvas>
+           <div style="margin-top:8px">
+             <button class="secondary" onclick="downloadCanvas('staffQrCanvas', 'staff-qr.png')">Download Staff QR</button>
+           </div>
+         </div>
+         <div class="qr-box">
+           <div><b>Customer Menu QR Code</b></div>
+           <canvas id="menuQrCanvas" width="220" height="220"></canvas>
+           <div style="margin-top:8px">
+             <button class="secondary" onclick="downloadCanvas('menuQrCanvas', 'customer-menu-qr.png')">Download Menu QR</button>
+           </div>
+         </div>
+       </div>
+     </div>
+ 
+     <div id="admin-settings" class="card hidden">
+       <h3>Settings</h3>
+ 
+       <div class="box-sub">
+         <h4>Shop UPI ID (QR / Payment Account)</h4>
+         <div class="row">
+           <input id="upiIdInput" placeholder="Shop UPI ID (e.g. shop@okaxis)" style="min-width:240px" />
+           <button onclick="saveUpiId()">UPI Save</button>
+         </div>
+       </div>
+ 
+       <div class="box-sub">
+         <h4>Admin Password மாற்றம்</h4>
+         <div class="row">
+           <input id="oldAdminPass" type="password" placeholder="Current Password" />
+           <input id="newAdminPass" type="password" placeholder="New Password (min 4)" />
+           <button onclick="changeAdminPassword()">Update Password</button>
+         </div>
+       </div>
+ 
+       <div class="box-sub">
+         <h4>Staff Quota / கணக்கு அமைப்புகள்</h4>
+         <div id="quotaInputsList" class="row" style="margin-bottom:10px"></div>
+         <div class="row" style="margin-bottom:10px">
+           <input id="newQuotaKey" placeholder="New Quota Key (e.g. vadai, juice)" style="width:180px" />
+           <input id="newQuotaLabel" placeholder="Label (e.g. வடை)" style="width:140px" />
+           <input id="newQuotaLimit" type="number" min="0" value="1" style="width:80px" />
+           <button class="secondary" onclick="addQuotaCategory()">+ Add Quota</button>
+         </div>
+         <button onclick="saveQuota()">Save Quota</button>
+       </div>
+ 
+       <div class="box-sub">
+         <h4>புதிய மெனு ஐட்டம் சேர்க்க / மாற்ற (Juice, Vadai, Snacks...)</h4>
+         <div class="row" style="margin-bottom:10px">
+           <input id="newItemName" placeholder="Item Name (e.g. Lemon Juice)" style="width:190px" />
+           <input id="newItemPrice" type="number" min="1" placeholder="Price ₹" style="width:100px" />
+           <select id="newItemCategory">
+             <option value="tea">tea</option>
+             <option value="snack">snack</option>
+             <option value="juice">juice</option>
+           </select>
+           <input id="newItemQuotaKey" placeholder="Quota key (optional, e.g. juice)" style="width:180px" />
+           <button onclick="addMenuItem()">+ Add Item</button>
+         </div>
+         <div id="adminMenuList"></div>
+       </div>
+ 
+       <div class="box-sub">
+         <h4>இன்றைய கணக்கு Reset (புதிய நாள் / ஷிப்ட்)</h4>
+         <p class="note">நாள் மாறும்போது தானாகவே 0-லிருந்து தொடங்கும். இடையிலேயே ரீசெட் செய்ய வேண்டுமானால் கீழே உள்ள பட்டனைப் பயன்படுத்தவும்.</p>
+         <div class="row">
+           <button class="secondary" onclick="resetTodayStaff()">Reset Today Staff Only</button>
+           <button class="warnbtn" onclick="resetTodayAll()">Reset Today All (Staff + Orders)</button>
+         </div>
+       </div>
+     </div>
+   </section>
+ </main>
+ 
+ <!-- Shopkeeper Amount QR Modal -->
+ <div id="orderQrModal" class="modal" onclick="if(event.target===this)closeOrderModal()">
+   <div class="modal-card">
+     <h3 id="modalOrderTitle">Amount QR</h3>
+     <canvas id="modalOrderCanvas" width="240" height="240"></canvas>
+     <p class="note" id="modalOrderMeta"></p>
+     <div class="row" style="justify-content:center;margin-top:10px">
+       <button class="okbtn" id="modalConfirmBtn">Paid Confirm</button>
+       <button class="secondary" onclick="closeOrderModal()">Close</button>
+     </div>
+   </div>
+ </div>
+ 
+ <!-- Live Quota Exceeded Alarm Modal -->
+ <div id="quotaAlarmModal" class="modal">
+   <div class="modal-card alarm-card">
+     <div class="danger" style="font-size:20px">🚨 QUOTA ALARM!</div>
+     <p id="alarmModalBody" style="font-weight:700;margin:12px 0"></p>
+     <div class="row" style="justify-content:center;gap:10px">
+       <button class="dangerbtn" onclick="triggerAlarmFeedback()">🔊 Tone + Vibrate</button>
+       <button class="secondary" onclick="closeQuotaAlarmModal()">Stop / Close</button>
+     </div>
+   </div>
+ </div>
+ 
+ <script type="module">
+   const FIREBASE_CONFIG = {
+     apiKey: "AIzaSyBPusXG_iN8-lS3MbpIl2p2Wwj1ZFewjq0",
+     authDomain: "tea-shop-app-2ffcd.firebaseapp.com",
+     projectId: "tea-shop-app-2ffcd",
+     storageBucket: "tea-shop-app-2ffcd.firebasestorage.app",
+     messagingSenderId: "657608090326",
+     appId: "1:657608090326:web:e56bc61a62ed1946ad9f77"
+   };
+   const SHOP_ID = "tshop_main";
+   const STAFF_QR_PAYLOAD = `TSHOP_STAFF_SCAN:${SHOP_ID}`;
+   const NO_PHONE_STAFF = { id: "NO-PHONE-STAFF", name: "Local / No-Phone Workers" };
+   const NO_PHONE_ITEMS = [
+     { kind: "teas", label: "டீ (Tea)" },
+     { kind: "coffee", label: "காபி (Coffee)" },
+     { kind: "snacks", label: "ஸ்நாக்ஸ் (Snack)" }
+   ];
+   const todayKey = () => new Date().toISOString().slice(0, 10);
+ 
+   const I18N = {
+     ta: {
+       home: "முகப்பு", lastOrder: "கடைசி ஆர்டர்:", staffLogin: "ஸ்டாஃப் லாகின்",
+       staffEnter: "உள்ளே செல்ல", adminLogin: "Admin (கணக்கு & Settings)",
+       custMenuTitle: "Customer Menu",
+       upiHint: "UPI ID காப்பி ஆகிவிட்டது. Google Pay திறந்ததும் உள்ளே சென்று Scan QR அல்லது Pay by UPI ID மூலம் கைமுறையாகப் பணம் கட்டவும்.",
+       today: "இன்று", recorded: "ஸ்கேன் ஆகிவிட்டது! பதிவாகிவிட்டது.", quotaDone: "இன்றைய கணக்கு முடிந்தது."
+     },
+     en: {
+       home: "Home", lastOrder: "Last Order:", staffLogin: "Staff Login",
+       staffEnter: "Enter", adminLogin: "Admin (Reports & Settings)",
+       custMenuTitle: "Customer Menu",
+       upiHint: "UPI ID copied. Open Google Pay and manually use Scan QR or Pay by UPI ID.",
+       today: "Today", recorded: "Scanned & Recorded!", quotaDone: "Daily quota reached."
+     },
+     te: {
+       home: "హోమ్", lastOrder: "చివరి ఆర్డర్:", staffLogin: "స్టాఫ్ లాగిన్",
+       staffEnter: "లోపలికి", adminLogin: "Admin (రిపోర్ట్స్ & సెట్టింగ్స్)",
+       custMenuTitle: "Customer Menu",
+       upiHint: "UPI ID కాపీ అయింది. Google Pay తెరిచి Scan QR లేదా Pay by UPI ID ద్వారా చెల్లించండి.",
+       today: "ఈరోజు", recorded: "స్కాన్ అయింది! నమోదైంది.", quotaDone: "నేటి కోటా పూర్తయింది."
+     },
+     hi: {
+       home: "होम", lastOrder: "आखिरी ऑर्डर:", staffLogin: "स्टाफ लॉगिन",
+       staffEnter: "अंदर जाएं", adminLogin: "Admin (रिपोर्ट और सेटिंग्स)",
+       custMenuTitle: "Customer Menu",
+       upiHint: "UPI ID कॉपी हो गई है। Google Pay खोलकर Scan QR या Pay by UPI ID से भुगतान करें।",
+       today: "आज", recorded: "स्कैन हो गया! दर्ज हो गया।", quotaDone: "आज का कोटा पूरा हुआ।"
+     },
+     kn: {
+       home: "ಮುಖಪುಟ", lastOrder: "ಕೊನೆಯ ಆರ್ಡರ್:", staffLogin: "ಸಿಬ್ಬಂದಿ ಲಾಗಿನ್",
+       staffEnter: "ಒಳಗೆ ಹೋಗಿ", adminLogin: "Admin (ವರದಿ ಮತ್ತು ಸೆಟ್ಟಿಂಗ್ಸ್)",
+       custMenuTitle: "Customer Menu",
+       upiHint: "UPI ID ಕಾಪಿ ಆಗಿದೆ. Google Pay ತೆರೆದು Scan QR ಅಥವಾ Pay by UPI ID ಮೂಲಕ ಪಾವತಿಸಿ.",
+       today: "ಇಂದು", recorded: "ಸ್ಕ್ಯಾನ್ ಆಗಿದೆ! ದಾಖಲಾಗಿದೆ.", quotaDone: "ಇಂದಿನ ಕೋಟಾ ಮುಗಿದಿದೆ."
+     }
+   };
+ 
+   const defaultState = () => ({
+     adminPass: "admin123",
+     upiId: "teashop@okaxis",
+     quota: { teas: 2, snacks: 1 },
+     quotaLabels: { teas: "டீ / Tea", coffee: "காபி / Coffee", snacks: "ஸ்நாக்ஸ் / Snack" },
+     menu: [
+       { id: "tea", name: "டீ (Tea)", category: "tea", price: 15, quotaKey: "teas" },
+       { id: "coffee", name: "காபி (Coffee)", category: "tea", price: 20, quotaKey: "coffee" },
+       { id: "vadai", name: "வாழப்பூ வடை", category: "snack", price: 15, quotaKey: "snacks" },
+       { id: "paniyaram", name: "குழி பணியாரம்", category: "snack", price: 25, quotaKey: "snacks" }
+     ],
+     staffLogs: {},
+     staffScanFeed: [],
+     customerLogs: [],
+     quotaAlerts: []
+   });
+ 
+   function normalizeState(raw) {
+     const base = defaultState();
+     const merged = { ...base, ...(raw || {}) };
+     merged.quota = { ...base.quota, ...(raw?.quota || {}) };
+     merged.quotaLabels = { ...base.quotaLabels, ...(raw?.quotaLabels || {}) };
+     Object.keys(merged.quota).forEach(k => {
+       if (!merged.quotaLabels[k]) merged.quotaLabels[k] = k;
+     });
+     merged.menu = Array.isArray(raw?.menu) && raw.menu.length ? raw.menu : base.menu;
+     merged.staffLogs = raw?.staffLogs || {};
+     merged.staffScanFeed = Array.isArray(raw?.staffScanFeed) ? raw.staffScanFeed : [];
+     merged.customerLogs = Array.isArray(raw?.customerLogs) ? raw.customerLogs : [];
+     merged.quotaAlerts = Array.isArray(raw?.quotaAlerts) ? raw.quotaAlerts : [];
+     return merged;
+   }
+ 
+   let state = normalizeState(JSON.parse(localStorage.getItem("teaShopState_v3") || "null"));
+   let activeStaff = JSON.parse(localStorage.getItem("teaShopActiveStaff_v3") || "null");
+   let cart = {};
+   let scanStream = null;
+   let scanRaf = null;
+   let cloudEnabled = false;
+   let seenAlertIds = new Set(JSON.parse(localStorage.getItem("teaShopSeenAlerts") || "[]"));
+   let seenOrderIds = new Set(JSON.parse(localStorage.getItem("teaShopSeenOrders") || "[]"));
+   let seenScanIds = new Set(JSON.parse(localStorage.getItem("teaShopSeenScans") || "[]"));
+   let isAdminLoggedIn = false;
+ 
+   let audioCtx = null;
+   function getAudioCtx() {
+     const Ctx = window.AudioContext || window.webkitAudioContext;
+     if (!Ctx) return null;
+     if (!audioCtx) audioCtx = new Ctx();
+     if (audioCtx.state === "suspended") audioCtx.resume();
+     return audioCtx;
+   }
+ 
+   function playBoostedTone(freqs, stepSec, durationSec, peakGain, waveType = "triangle") {
+     const ctx = getAudioCtx();
+     if (!ctx) return;
+ 
+     const compressor = ctx.createDynamicsCompressor();
+     compressor.threshold.value = -12;
+     compressor.knee.value = 18;
+     compressor.ratio.value = 8;
+     compressor.attack.value = 0.003;
+     compressor.release.value = 0.15;
+ 
+     const masterGain = ctx.createGain();
+     masterGain.gain.value = 1.0;
+ 
+     compressor.connect(masterGain);
+     masterGain.connect(ctx.destination);
+ 
+     const now = ctx.currentTime + 0.02;
+     freqs.forEach((freq, i) => {
+       const start = now + i * stepSec;
+       const osc = ctx.createOscillator();
+       const gain = ctx.createGain();
+ 
+       osc.type = waveType;
+       osc.frequency.setValueAtTime(freq, start);
+ 
+       gain.gain.setValueAtTime(0.001, start);
+       gain.gain.exponentialRampToValueAtTime(peakGain, start + 0.015);
+       gain.gain.setValueAtTime(peakGain, start + durationSec - 0.04);
+       gain.gain.exponentialRampToValueAtTime(0.001, start + durationSec);
+ 
+       osc.connect(gain);
+       gain.connect(compressor);
+ 
+       osc.start(start);
+       osc.stop(start + durationSec + 0.02);
+     });
+   }
+ 
+   window.triggerScanSuccessFeedback = function() {
+     try { if (navigator.vibrate) navigator.vibrate([260, 90, 260, 90, 320]); } catch (_) {}
+     try {
+       playBoostedTone([1046, 1568, 1046, 1568, 1318, 1760], 0.11, 0.14, 0.95, "square");
+     } catch (_) {}
+   };
+ 
+   window.triggerAlarmFeedback = function() {
+     try { if (navigator.vibrate) navigator.vibrate([600, 150, 600, 150, 800]); } catch (_) {}
+     try {
+       playBoostedTone([980, 1480, 980, 1480, 1240, 1660, 980, 1480], 0.13, 0.18, 1.0, "sawtooth");
+     } catch (_) {}
+   };
+ 
+   function openQuotaAlarmModal(message) {
+     document.getElementById("alarmModalBody").textContent = message;
+     document.getElementById("quotaAlarmModal").classList.add("open");
+     triggerAlarmFeedback();
+   }
+ 
+   window.closeQuotaAlarmModal = function() {
+     document.getElementById("quotaAlarmModal").classList.remove("open");
+     try { if (navigator.vibrate) navigator.vibrate(0); } catch (_) {}
+   };
+ 
+   window.dismissAdminAlarmBanner = function() {
+     document.getElementById("adminAlarmBanner").classList.add("hidden");
+     closeQuotaAlarmModal();
+   };
+ 
+   window.dismissShopOrderBanner = function() {
+     document.getElementById("shopOrderAlertBanner").classList.add("hidden");
+   };
+ 
+   window.dismissStaffScanBanner = function() {
+     document.getElementById("staffScanLiveBanner").classList.add("hidden");
+   };
+ 
+   window.hideStaffAlert = function() {
+     document.getElementById("staffAlertBox").classList.add("hidden");
+     closeQuotaAlarmModal();
+   };
+ 
+   window.hideStaffSuccess = function() {
+     document.getElementById("staffSuccessBox").classList.add("hidden");
+   };
+ 
+   function checkNewStaffScans() {
+     const isCustomerPage = !document.getElementById("view-customer").classList.contains("hidden");
+     if (isCustomerPage) return;
+     const d = todayKey();
+     const latest = state.staffScanFeed.find(s => s.date === d);
+     if (!latest) return;
+     if (!seenScanIds.has(latest.id)) {
+       seenScanIds.add(latest.id);
+       localStorage.setItem("teaShopSeenScans", JSON.stringify([...seenScanIds].slice(-200)));
+       document.getElementById("staffScanLiveText").textContent =
+         `${latest.staffName} (${latest.staffId}) — ${latest.label} (${latest.used}/${latest.limit}) @ ${latest.time}`;
+       document.getElementById("staffScanLiveBanner").classList.remove("hidden");
+       triggerScanSuccessFeedback();
+     }
+   }
+ 
+   function checkNewCustomerOrders() {
+     const isCustomerPage = !document.getElementById("view-customer").classList.contains("hidden");
+     if (isCustomerPage) return;
+     const d = todayKey();
+     const latest = state.customerLogs.find(c => c.date === d && c.source === "customer");
+     if (!latest) return;
+     if (!seenOrderIds.has(latest.orderId)) {
+       seenOrderIds.add(latest.orderId);
+       localStorage.setItem("teaShopSeenOrders", JSON.stringify([...seenOrderIds].slice(-100)));
+       document.getElementById("shopOrderAlertText").textContent =
+         `${latest.orderId} — ${latest.itemsText} (₹${latest.amount})`;
+       document.getElementById("shopOrderAlertBanner").classList.remove("hidden");
+       triggerScanSuccessFeedback();
+     }
+   }
+ 
+   function checkNewAdminAlerts() {
+     if (!isAdminLoggedIn) return;
+     const d = todayKey();
+     const unacked = state.quotaAlerts.filter(a => a.date === d && !a.acked);
+     if (!unacked.length) {
+       document.getElementById("adminAlarmBanner").classList.add("hidden");
+       return;
+     }
+     const latest = unacked[0];
+     const msg = `${latest.staffName} (ID: ${latest.staffId}) — ${latest.label} (${latest.used}/${latest.limit}) எல்லை மீறி கேட்கிறார்!`;
+     document.getElementById("adminAlarmText").textContent = msg;
+     document.getElementById("adminAlarmBanner").classList.remove("hidden");
+     if (!seenAlertIds.has(latest.id)) {
+       seenAlertIds.add(latest.id);
+       localStorage.setItem("teaShopSeenAlerts", JSON.stringify([...seenAlertIds].slice(-100)));
+       openQuotaAlarmModal(msg);
+     }
+   }
+ 
+   if (FIREBASE_CONFIG) {
+     const { initializeApp } = await import("https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js");
+     const { getFirestore, doc, setDoc, onSnapshot } = await import("https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js");
+     const app = initializeApp(FIREBASE_CONFIG);
+     const db = getFirestore(app);
+     cloudEnabled = true;
+     document.getElementById("syncBadge").textContent = "Firebase Live";
+     const shopRef = doc(db, "shops", SHOP_ID);
+     onSnapshot(shopRef, (snap) => {
+       if (snap.exists()) {
+         state = normalizeState(snap.data());
+         localStorage.setItem("teaShopState_v3", JSON.stringify(state));
+         renderClaimSelect();
+         if (!document.getElementById("view-customer").classList.contains("hidden")) renderCustomerMenu();
+         if (!document.getElementById("view-shopkeeper").classList.contains("hidden")) renderShopkeeperView();
+         if (!document.getElementById("view-staff").classList.contains("hidden")) renderStaff();
+         if (!document.getElementById("view-admin").classList.contains("hidden")) renderAdmin();
+         checkNewStaffScans();
+         checkNewCustomerOrders();
+         checkNewAdminAlerts();
+       }
+     });
+     window._saveCloud = async () => {
+       await setDoc(shopRef, {
+         adminPass: state.adminPass,
+         upiId: state.upiId,
+         quota: state.quota,
+         quotaLabels: state.quotaLabels,
+         menu: state.menu,
+         staffLogs: state.staffLogs,
+         staffScanFeed: state.staffScanFeed,
+         customerLogs: state.customerLogs,
+         quotaAlerts: state.quotaAlerts
+       });
+     };
+   }
+ 
+   function saveState() {
+     localStorage.setItem("teaShopState_v3", JSON.stringify(state));
+     if (cloudEnabled && window._saveCloud) window._saveCloud();
+   }
+ 
+   function applyLanguage() {
+     const l = document.getElementById("langSelect").value;
+     const t = I18N[l] || I18N.ta;
+     document.documentElement.lang = l;
+     localStorage.setItem("teaShopLang", l);
+     document.getElementById("btnHome").textContent = t.home;
+     document.getElementById("lblLastOrder").textContent = t.lastOrder;
+     document.getElementById("hStaffLogin").textContent = t.staffLogin;
+     document.getElementById("btnStaffEnter").textContent = t.staffEnter;
+     document.getElementById("hAdminLogin").textContent = t.adminLogin;
+     document.getElementById("hCustomerMenuTitle").textContent = t.custMenuTitle;
+     document.getElementById("lblUpiHint").textContent = t.upiHint;
+     renderClaimSelect();
+     if (!document.getElementById("view-staff").classList.contains("hidden")) renderStaff();
+   }
+ 
+   function renderClaimSelect() {
+     const sel = document.getElementById("claimKind");
+     if (!sel) return;
+     const prev = sel.value;
+     const keys = Object.keys(state.quota);
+     sel.innerHTML = keys.map(k => `<option value="${k}">${state.quotaLabels[k] || k}</option>`).join("");
+     if (prev && keys.includes(prev)) sel.value = prev;
+   }
+ 
+   function getCustomerMenuUrl() {
+     const base = window.location.href.split("?")[0];
+     return `${base}?mode=customer&shop=${encodeURIComponent(SHOP_ID)}`;
+   }
+ 
+   function buildModalQrPayload(amount, orderId) {
+     const upi = (state.upiId || "teashop@okaxis").trim();
+     return `upi://pay?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent("Tea Shop")}&am=${amount}&cu=INR&tn=${encodeURIComponent(orderId)}`;
+   }
+ 
+   async function copyShopUpiSilent() {
+     const upi = (state.upiId || "").trim();
+     if (!upi) return false;
+     try {
+       if (navigator.clipboard && navigator.clipboard.writeText) {
+         await navigator.clipboard.writeText(upi);
+         return true;
+       }
+     } catch (_) {}
+     return false;
+   }
+ 
+   window.openUpiAppManual = async function(appKey) {
+     await copyShopUpiSilent();
+     const ua = navigator.userAgent || "";
+     const isAndroid = /Android/i.test(ua);
+     const packages = {
+       gpay: "com.google.android.apps.nbu.paisa.user",
+       phonepe: "com.phonepe.app",
+       paytm: "net.one97.paytm"
+     };
+     const pkg = packages[appKey] || packages.gpay;
+     if (isAndroid) {
+       window.location.href = `intent://#Intent;package=${pkg};end`;
+     } else {
+       alert(`UPI ID copy ஆகிவிட்டது (${state.upiId || ""}). போனில் GPay/UPI ஆப் திறந்து Scan QR அல்லது Pay by UPI ID மூலம் பணம் கட்டவும்.`);
+     }
+   };
+ 
+   function loadImage(src) {
+     return new Promise((resolve, reject) => {
+       const img = new Image();
+       img.crossOrigin = "anonymous";
+       img.onload = () => resolve(img);
+       img.onerror = reject;
+       img.src = src;
+     });
+   }
+ 
+   async function drawQrToCanvas(canvasId, text, size = 220) {
+     const canvas = document.getElementById(canvasId);
+     if (!canvas) return;
+     const ctx = canvas.getContext("2d");
+     ctx.fillStyle = "#fff";
+     ctx.fillRect(0, 0, canvas.width, canvas.height);
+ 
+     if (window.QRCode && typeof QRCode.toCanvas === "function") {
+       try {
+         const temp = document.createElement("canvas");
+         await QRCode.toCanvas(temp, text, { width: size, margin: 2 });
+         ctx.drawImage(temp, 0, 0, canvas.width, canvas.height);
+         return;
+       } catch (_) {}
+     }
+     const fallbackUrl = `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&data=${encodeURIComponent(text)}`;
+     try {
+       const img = await loadImage(fallbackUrl);
+       ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+     } catch (_) {}
+   }
+ 
+   window.downloadCanvas = function(canvasId, filename) {
+     const canvas = document.getElementById(canvasId);
+     if (!canvas) return;
+     const a = document.createElement("a");
+     a.download = filename;
+     a.href = canvas.toDataURL("image/png");
+     a.click();
+   };
+ 
+   window.showView = function(name) {
+     ["home", "shopkeeper", "staff", "customer", "admin"].forEach(v => {
+       document.getElementById("view-" + v).classList.toggle("hidden", v !== name);
+     });
+     if (name === "shopkeeper") {
+       document.getElementById("shopOrderAlertBanner").classList.add("hidden");
+     }
+     if (name !== "admin") {
+       isAdminLoggedIn = false;
+       document.getElementById("adminAlarmBanner").classList.add("hidden");
+     }
+     stopScanner();
+     if (name === "shopkeeper") renderShopkeeperView();
+     if (name === "staff") renderStaff();
+     if (name === "customer") renderCustomerMenu();
+     if (name === "admin") {
+       renderAdmin();
+       drawQrToCanvas("staffQrCanvas", STAFF_QR_PAYLOAD, 220);
+       drawQrToCanvas("menuQrCanvas", getCustomerMenuUrl(), 220);
+       checkNewAdminAlerts();
+     }
+   };
+ 
+   window.loginStaff = function() {
+     const name = document.getElementById("staffName").value.trim();
+     const id = document.getElementById("staffId").value.trim();
+     if (!name || !id) return alert("பெயர் மற்றும் ID நம்பர் உள்ளிடவும்.");
+     activeStaff = { name, id };
+     localStorage.setItem("teaShopActiveStaff_v3", JSON.stringify(activeStaff));
+     showView("staff");
+   };
+ 
+   window.logoutStaff = function() {
+     activeStaff = null;
+     localStorage.removeItem("teaShopActiveStaff_v3");
+     showView("home");
+   };
+ 
+   function getStaffEntry(date, staff) {
+     state.staffLogs[date] = state.staffLogs[date] || {};
+     if (!state.staffLogs[date][staff.id]) {
+       state.staffLogs[date][staff.id] = { name: staff.name, counts: {} };
+     }
+     const entry = state.staffLogs[date][staff.id];
+     entry.name = staff.name || entry.name;
+     entry.counts = entry.counts || {};
+     if (typeof entry.teas === "number" && !entry.counts.teas) entry.counts.teas = entry.teas;
+     if (typeof entry.snacks === "number" && !entry.counts.snacks) entry.counts.snacks = entry.snacks;
+     return entry;
+   }
+ 
+   function renderStaff() {
+     if (!activeStaff) return showView("home");
+     renderClaimSelect();
+     const l = document.getElementById("langSelect").value;
+     const t = I18N[l] || I18N.ta;
+     const entry = getStaffEntry(todayKey(), activeStaff);
+     document.getElementById("staffWelcome").textContent = `${activeStaff.name} (ID: ${activeStaff.id})`;
+     const parts = Object.keys(state.quota).map(k => {
+       const label = state.quotaLabels[k] || k;
+       const used = entry.counts[k] || 0;
+       return `${label}: ${used}/${state.quota[k]}`;
+     });
+     document.getElementById("staffQuotaStatus").textContent = `${t.today}: ${parts.join(" | ")}`;
+   }
+ 
+   window.stopScanner = function() {
+     if (scanRaf) cancelAnimationFrame(scanRaf);
+     if (scanStream) scanStream.getTracks().forEach(t => t.stop());
+     scanStream = null;
+     const box = document.getElementById("scannerBox");
+     if (box) box.classList.add("hidden");
+   };
+ 
+   window.startStaffScanner = async function() {
+     document.getElementById("scannerBox").classList.remove("hidden");
+     const video = document.getElementById("qrVideo");
+     const canvas = document.getElementById("scanCanvas");
+     const ctx = canvas.getContext("2d");
+     try {
+       scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+       video.srcObject = scanStream;
+       await video.play();
+       const tick = () => {
+         if (video.readyState === video.HAVE_ENOUGH_DATA) {
+           canvas.width = video.videoWidth;
+           canvas.height = video.videoHeight;
+           ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+           const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+           const code = jsQR(img.data, img.width, img.height);
+           if (code && code.data === STAFF_QR_PAYLOAD) {
+             stopScanner();
+             applyStaffClaim(document.getElementById("claimKind").value);
+             return;
+           }
+         }
+         scanRaf = requestAnimationFrame(tick);
+       };
+       scanRaf = requestAnimationFrame(tick);
+     } catch (_) {
+       document.getElementById("staffMsg").innerHTML = `<span class="warn">கேமரா அனுமதி தேவை.</span>`;
+     }
+   };
+ 
+   function applyStaffClaim(kind) {
+     const l = document.getElementById("langSelect").value;
+     const t = I18N[l] || I18N.ta;
+     const d = todayKey();
+     const entry = getStaffEntry(d, activeStaff);
+     const limit = Number(state.quota[kind] ?? 0);
+     const used = Number(entry.counts[kind] || 0);
+     const label = state.quotaLabels[kind] || kind;
+ 
+     if (used >= limit) {
+       const alertObj = {
+         id: "ALT-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+         date: d,
+         time: new Date().toLocaleTimeString(),
+         staffName: activeStaff.name,
+         staffId: activeStaff.id,
+         kind,
+         label,
+         used,
+         limit,
+         acked: false
+       };
+       state.quotaAlerts.unshift(alertObj);
+       saveState();
+ 
+       const detail = `${label}: ${used}/${limit} முடிந்தது. மீண்டும் ஸ்கேன் செய்ததால் Shopkeeper-க்கு அலாரம் அனுப்பப்பட்டது.`;
+       document.getElementById("staffSuccessBox").classList.add("hidden");
+       document.getElementById("staffAlertDetail").textContent = detail;
+       document.getElementById("staffAlertBox").classList.remove("hidden");
+       document.getElementById("staffMsg").innerHTML = `<span class="danger">${t.quotaDone}</span>`;
+       openQuotaAlarmModal(`${activeStaff.name} (ID: ${activeStaff.id}) — ${detail}`);
+       return;
+     }
+ 
+     const nextUsed = used + 1;
+     entry.counts[kind] = nextUsed;
+     if (kind === "teas") entry.teas = nextUsed;
+     if (kind === "snacks") entry.snacks = nextUsed;
+ 
+     const scanRecord = {
+       id: "SCN-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+       date: d,
+       time: new Date().toLocaleTimeString(),
+       staffName: activeStaff.name,
+       staffId: activeStaff.id,
+       kind,
+       label,
+       used: nextUsed,
+       limit
+     };
+     seenScanIds.add(scanRecord.id);
+     localStorage.setItem("teaShopSeenScans", JSON.stringify([...seenScanIds].slice(-200)));
+     state.staffScanFeed.unshift(scanRecord);
+ 
+     saveState();
+ 
+     document.getElementById("staffAlertBox").classList.add("hidden");
+     document.getElementById("staffSuccessDetail").textContent = `${activeStaff.name} (ID: ${activeStaff.id}) — ${label}: ${nextUsed}/${limit}`;
+     document.getElementById("staffSuccessBox").classList.remove("hidden");
+     document.getElementById("staffMsg").innerHTML = `<span class="ok">${t.recorded}</span>`;
+     triggerScanSuccessFeedback();
+     renderStaff();
+   }
+ 
+   window.recordNoPhoneStaffAdd = function(kind, label) {
+     const d = todayKey();
+     const entry = getStaffEntry(d, NO_PHONE_STAFF);
+     const nextUsed = Number(entry.counts[kind] || 0) + 1;
+     entry.counts[kind] = nextUsed;
+     if (kind === "teas") entry.teas = nextUsed;
+     if (kind === "snacks") entry.snacks = nextUsed;
+ 
+     const scanRecord = {
+       id: "SCN-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+       date: d,
+       time: new Date().toLocaleTimeString(),
+       staffName: NO_PHONE_STAFF.name,
+       staffId: NO_PHONE_STAFF.id,
+       kind,
+       label,
+       used: nextUsed,
+       limit: "-"
+     };
+     seenScanIds.add(scanRecord.id);
+     localStorage.setItem("teaShopSeenScans", JSON.stringify([...seenScanIds].slice(-200)));
+     state.staffScanFeed.unshift(scanRecord);
+ 
+     saveState();
+     const msgHtml = `<span class="ok">🔔 ஆட் ஆகிவிட்டது! ${label} — Total: ${nextUsed}</span>`;
+     const shopMsg = document.getElementById("shopkeeperNoPhoneMsg");
+     if (shopMsg) shopMsg.innerHTML = msgHtml;
+     triggerScanSuccessFeedback();
+     if (!document.getElementById("view-admin").classList.contains("hidden")) renderAdmin();
+     if (!document.getElementById("view-shopkeeper").classList.contains("hidden")) renderShopkeeperView();
+   };
+ 
+   window.resetStaffScanFeed = function() {
+     const d = todayKey();
+     if (!confirm("இன்றைய Staff Scan List-ஐ முழுமையாக ரீசெட் செய்யவா? (அந்த லிஸ்ட் மறைந்துவிடும்)")) return;
+     state.staffScanFeed = state.staffScanFeed.filter(s => s.date !== d);
+     saveState();
+     document.getElementById("staffScanLiveBanner").classList.add("hidden");
+     if (!document.getElementById("view-shopkeeper").classList.contains("hidden")) renderShopkeeperView();
+     if (!document.getElementById("view-admin").classList.contains("hidden")) renderAdmin();
+   };
+ 
+   window.resetNoPhoneStaffMenu = function() {
+     const d = todayKey();
+     if (!confirm("Staff Menu (No-Phone Workers) கணக்கை 0-க்கு ரீசெட் செய்யவா?")) return;
+     state.staffLogs[d] = state.staffLogs[d] || {};
+     state.staffLogs[d][NO_PHONE_STAFF.id] = {
+       name: NO_PHONE_STAFF.name,
+       teas: 0,
+       snacks: 0,
+       counts: { teas: 0, coffee: 0, snacks: 0 }
+     };
+     saveState();
+     const msgHtml = `<span class="ok">🔄 Staff Menu Reset ஆகிவிட்டது (0).</span>`;
+     const shopMsg = document.getElementById("shopkeeperNoPhoneMsg");
+     if (shopMsg) shopMsg.innerHTML = msgHtml;
+     if (!document.getElementById("view-admin").classList.contains("hidden")) renderAdmin();
+     if (!document.getElementById("view-shopkeeper").classList.contains("hidden")) renderShopkeeperView();
+   };
+ 
+   window.ackQuotaAlert = function(id) {
+     const a = state.quotaAlerts.find(x => x.id === id);
+     if (!a) return;
+     a.acked = true;
+     saveState();
+     renderAdmin();
+     checkNewAdminAlerts();
+   };
+ 
+   window.loginAdmin = function() {
+     if (document.getElementById("adminPass").value !== state.adminPass) return alert("தவறான Password.");
+     document.getElementById("adminPass").value = "";
+     isAdminLoggedIn = true;
+     showView("admin");
+   };
+ 
+   window.changeAdminPassword = function() {
+     const oldP = document.getElementById("oldAdminPass").value;
+     const newP = document.getElementById("newAdminPass").value.trim();
+     if (oldP !== state.adminPass) return alert("தற்போதைய Password தவறு.");
+     if (newP.length < 4) return alert("புதிய Password குறைந்தது 4 எழுத்துகள் இருக்க வேண்டும்.");
+     state.adminPass = newP;
+     saveState();
+     document.getElementById("oldAdminPass").value = "";
+     document.getElementById("newAdminPass").value = "";
+     alert("Admin Password வெற்றிகரமாக மாற்றப்பட்டது.");
+   };
+ 
+   window.switchAdminTab = function(tab, el) {
+     ["customer", "overall", "staff", "qr", "settings"].forEach(t => {
+       document.getElementById("admin-" + t).classList.toggle("hidden", t !== tab);
+     });
+     document.querySelectorAll(".tab").forEach(b => b.classList.add("secondary"));
+     el.classList.remove("secondary");
+     if (tab === "qr") {
+       drawQrToCanvas("staffQrCanvas", STAFF_QR_PAYLOAD, 220);
+       drawQrToCanvas("menuQrCanvas", getCustomerMenuUrl(), 220);
+     }
+     renderAdmin();
+   };
+ 
+   function renderMenuRows(targetId, totalId) {
+     document.getElementById(targetId).innerHTML = state.menu.map(item => `
+       <div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)">
+         <div><b>${item.name}</b> — ₹${item.price} <span class="note">(${item.category || "item"})</span></div>
+         <div class="row">
+           <button class="secondary" onclick="changeQty('${item.id}', -1)">-</button>
+           <span>${cart[item.id] || 0}</span>
+           <button onclick="changeQty('${item.id}', 1)">+</button>
+         </div>
+       </div>
+     `).join("");
+     const total = state.menu.reduce((sum, item) => sum + (cart[item.id] || 0) * item.price, 0);
+     document.getElementById(totalId).textContent = total;
+     return total;
+   }
+ 
+   function renderNoPhoneRows(targetId) {
+     const noPhoneEntry = getStaffEntry(todayKey(), NO_PHONE_STAFF);
+     document.getElementById(targetId).innerHTML = NO_PHONE_ITEMS.map(item => {
+       const used = Number(noPhoneEntry.counts[item.kind] || 0);
+       return `
+         <div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)">
+           <div><b>${item.label}</b> — <span class="note">Count: <b>${used}</b></span></div>
+           <button class="okbtn" onclick="recordNoPhoneStaffAdd('${item.kind}', '${item.label}')">Add (+1)</button>
+         </div>
+       `;
+     }).join("");
+   }
+ 
+   function renderOrdersTableRows(orders) {
+     if (!orders.length) return `<tr><td colspan="6">இன்று கஸ்டமர் ஆர்டர் இல்லை.</td></tr>`;
+     return orders.map(c => `
+       <tr>
+         <td><b>${c.orderId}</b></td>
+         <td>${c.time}</td>
+         <td>${c.itemsText}</td>
+         <td><b>₹${c.amount}</b></td>
+         <td><button class="secondary" onclick="openOrderQrModal('${c.orderId}')">Amount QR</button></td>
+         <td>
+           ${c.status === "PAID"
+             ? `<span class="ok">PAID</span>`
+             : `<span class="warn">PENDING</span> <button class="okbtn" onclick="markOrderPaid('${c.orderId}')">Confirm</button>`}
+         </td>
+       </tr>
+     `).join("");
+   }
+ 
+   function renderStaffScanRows(scans) {
+     if (!scans.length) return `<tr><td colspan="4">இன்று ஸ்கேன் பதிவு இல்லை.</td></tr>`;
+     return scans.map(s => `
+       <tr>
+         <td>${s.time}</td>
+         <td><b>${s.staffName}</b> (${s.staffId})</td>
+         <td>${s.label}</td>
+         <td>${s.used}/${s.limit}</td>
+       </tr>
+     `).join("");
+   }
+ 
+   function renderShopkeeperView() {
+     const d = todayKey();
+     const orders = state.customerLogs.filter(c => c.date === d);
+     const totalAmt = orders.reduce((s, c) => s + c.amount, 0);
+     const paidAmt = orders.filter(c => c.status === "PAID").reduce((s, c) => s + c.amount, 0);
+     document.getElementById("shopkeeperOrderSummary").textContent =
+       `Orders: ${orders.length} | Paid: ₹${paidAmt} / Total: ₹${totalAmt}`;
+     document.getElementById("shopkeeperOrdersBody").innerHTML = renderOrdersTableRows(orders);
+ 
+     const scans = state.staffScanFeed.filter(s => s.date === d);
+     document.getElementById("shopkeeperStaffScanBody").innerHTML = renderStaffScanRows(scans);
+ 
+     renderMenuRows("shopkeeperMenuList", "shopkeeperCartTotal");
+     renderNoPhoneRows("shopkeeperNoPhoneStaffMenu");
+   }
+ 
+   function renderCustomerMenu() {
+     renderMenuRows("customerMenuList", "cartTotal");
+   }
+ 
+   window.changeQty = function(id, delta) {
+     cart[id] = Math.max(0, (cart[id] || 0) + delta);
+     renderCustomerMenu();
+     if (!document.getElementById("view-shopkeeper").classList.contains("hidden")) {
+       renderMenuRows("shopkeeperMenuList", "shopkeeperCartTotal");
+     }
+   };
+ 
+   window.saveUpiId = function() {
+     state.upiId = document.getElementById("upiIdInput").value.trim();
+     saveState();
+     alert("UPI ID சேமிக்கப்பட்டது.");
+   };
+ 
+   window.copyUpiId = async function() {
+     const upi = (state.upiId || "teashop@okaxis").trim();
+     await copyShopUpiSilent();
+     alert("Copied: " + upi);
+   };
+ 
+   function updateLastOrderBanner(order) {
+     document.getElementById("lastOrderBanner").classList.remove("hidden");
+     document.getElementById("bannerOrderId").textContent = order.orderId;
+     document.getElementById("bannerAmount").textContent = order.amount;
+   }
+ 
+   function createOrderFromCart(source = "customer") {
+     const total = state.menu.reduce((sum, item) => sum + (cart[item.id] || 0) * item.price, 0);
+     if (total <= 0) {
+       alert("குறைந்தது ஒரு ஐட்டமாவது தேர்ந்தெடுக்கவும்.");
+       return null;
+     }
+     const parts = state.menu.filter(i => (cart[i.id] || 0) > 0).map(i => `${i.name} x${cart[i.id]}`);
+     const orderId = "ORD-" + Date.now().toString().slice(-6);
+     const order = {
+       orderId,
+       date: todayKey(),
+       time: new Date().toLocaleTimeString(),
+       itemsText: parts.join(", "),
+       amount: total,
+       source,
+       status: "PENDING"
+     };
+     seenOrderIds.add(orderId);
+     localStorage.setItem("teaShopSeenOrders", JSON.stringify([...seenOrderIds].slice(-100)));
+     state.customerLogs.unshift(order);
+     saveState();
+     updateLastOrderBanner(order);
+ 
+     const fallback = document.getElementById("paymentFallbackBox");
+     if (fallback) {
+       fallback.classList.remove("hidden");
+       document.getElementById("lastOrderId").textContent = orderId;
+       document.getElementById("payAmountText").textContent = total;
+       document.getElementById("payUpiText").textContent = state.upiId || "teashop@okaxis";
+     }
+     return order;
+   }
+ 
+   window.payOrderCustomer = async function() {
+     const order = createOrderFromCart("customer");
+     if (!order) return;
+     await openUpiAppManual("gpay");
+   };
+ 
+   window.payOrderFromShopkeeper = function() {
+     const order = createOrderFromCart("shopkeeper");
+     if (!order) return;
+     cart = {};
+     renderShopkeeperView();
+     openOrderQrModal(order.orderId);
+   };
+ 
+   window.openOrderQrModal = async function(orderId) {
+     const order = state.customerLogs.find(o => o.orderId === orderId);
+     if (!order) return;
+     const qrPayload = buildModalQrPayload(order.amount, order.orderId);
+     document.getElementById("modalOrderTitle").textContent = `${order.orderId} — ₹${order.amount}`;
+     document.getElementById("modalOrderMeta").textContent = `${order.itemsText} | ${order.status}`;
+     await drawQrToCanvas("modalOrderCanvas", qrPayload, 240);
+     document.getElementById("modalConfirmBtn").onclick = () => {
+       order.status = "PAID";
+       saveState();
+       closeOrderModal();
+       if (!document.getElementById("view-admin").classList.contains("hidden")) renderAdmin();
+       if (!document.getElementById("view-shopkeeper").classList.contains("hidden")) renderShopkeeperView();
+     };
+     document.getElementById("orderQrModal").classList.add("open");
+   };
+ 
+   window.closeOrderModal = function() {
+     document.getElementById("orderQrModal").classList.remove("open");
+   };
+ 
+   window.markOrderPaid = function(orderId) {
+     const order = state.customerLogs.find(o => o.orderId === orderId);
+     if (!order) return;
+     order.status = "PAID";
+     saveState();
+     if (!document.getElementById("view-admin").classList.contains("hidden")) renderAdmin();
+     if (!document.getElementById("view-shopkeeper").classList.contains("hidden")) renderShopkeeperView();
+   };
+ 
+   window.addQuotaCategory = function() {
+     const key = document.getElementById("newQuotaKey").value.trim().toLowerCase().replace(/[^a-z0-9_]/g, "_");
+     const label = document.getElementById("newQuotaLabel").value.trim() || key;
+     const limit = Math.max(0, Number(document.getElementById("newQuotaLimit").value || 0));
+     if (!key) return alert("Quota Key உள்ளிடவும் (எ.கா. vadai, juice).");
+     state.quota[key] = limit;
+     state.quotaLabels[key] = label;
+     saveState();
+     document.getElementById("newQuotaKey").value = "";
+     document.getElementById("newQuotaLabel").value = "";
+     renderClaimSelect();
+     renderAdmin();
+   };
+ 
+   window.saveQuota = function() {
+     Object.keys(state.quota).forEach(k => {
+       const inp = document.getElementById("quota_" + k);
+       if (inp) state.quota[k] = Math.max(0, Number(inp.value || 0));
+     });
+     saveState();
+     renderClaimSelect();
+     alert("Quota சேமிக்கப்பட்டது.");
+   };
+ 
+   window.addMenuItem = function() {
+     const name = document.getElementById("newItemName").value.trim();
+     const price = Number(document.getElementById("newItemPrice").value || 0);
+     const category = document.getElementById("newItemCategory").value;
+     const quotaKey = document.getElementById("newItemQuotaKey").value.trim();
+     if (!name || price <= 0) return alert("ஐட்டம் பெயர் மற்றும் விலை உள்ளிடவும்.");
+     const id = name.toLowerCase().replace(/[^a-z0-9]+/g, "_") + "_" + Date.now().toString().slice(-4);
+     state.menu.push({ id, name, price, category, quotaKey });
+     saveState();
+     document.getElementById("newItemName").value = "";
+     document.getElementById("newItemPrice").value = "";
+     document.getElementById("newItemQuotaKey").value = "";
+     renderAdmin();
+     renderCustomerMenu();
+   };
+ 
+   window.editMenuItem = function(id) {
+     const item = state.menu.find(m => m.id === id);
+     if (!item) return;
+     const name = prompt("New Name:", item.name);
+     if (!name) return;
+     const price = Number(prompt("New Price (₹):", item.price));
+     if (!price || price <= 0) return;
+     item.name = name.trim();
+     item.price = price;
+     saveState();
+     renderAdmin();
+     renderCustomerMenu();
+   };
+ 
+   window.deleteMenuItem = function(id) {
+     if (!confirm("இந்த ஐட்டத்தை நீக்கவா?")) return;
+     state.menu = state.menu.filter(m => m.id !== id);
+     saveState();
+     renderAdmin();
+     renderCustomerMenu();
+   };
+ 
+   window.resetTodayStaff = function() {
+     const d = todayKey();
+     if (!confirm(`${d} தேதியின் ஸ்டாஃப் கோட்டா கணக்குகளை மட்டும் 0-க்கு ரீசெட் செய்யவா?`)) return;
+     delete state.staffLogs[d];
+     state.staffScanFeed = state.staffScanFeed.filter(s => s.date !== d);
+     state.quotaAlerts = state.quotaAlerts.filter(a => a.date !== d);
+     saveState();
+     document.getElementById("staffScanLiveBanner").classList.add("hidden");
+     renderAdmin();
+     checkNewAdminAlerts();
+     alert("இன்றைய ஸ்டாஃப் கணக்கு & ஸ்கேன் லிஸ்ட் ரீசெட் ஆகிவிட்டது.");
+   };
+ 
+   window.resetTodayAll = function() {
+     const d = todayKey();
+     if (!confirm(`${d} தேதியின் ஸ்டாஃப் கணக்கு + கஸ்டமர் ஆர்டர்கள் அனைத்தையும் அழிக்கவா?`)) return;
+     delete state.staffLogs[d];
+     state.staffScanFeed = state.staffScanFeed.filter(s => s.date !== d);
+     state.customerLogs = state.customerLogs.filter(c => c.date !== d);
+     state.quotaAlerts = state.quotaAlerts.filter(a => a.date !== d);
+     saveState();
+     document.getElementById("staffScanLiveBanner").classList.add("hidden");
+     document.getElementById("lastOrderBanner").classList.add("hidden");
+     const fallback = document.getElementById("paymentFallbackBox");
+     if (fallback) fallback.classList.add("hidden");
+     renderAdmin();
+     checkNewAdminAlerts();
+     alert("இன்றைய கணக்கு முழுமையாக ரீசெட் ஆகிவிட்டது.");
+   };
+ 
+   function renderAdmin() {
+     const d = todayKey();
+     const staffRows = Object.entries(state.staffLogs[d] || {});
+     const quotaKeys = Object.keys(state.quota);
+     const summaryKeys = [...new Set([...quotaKeys, ...NO_PHONE_ITEMS.map(i => i.kind)])];
+ 
+     const totalsByKey = {};
+     summaryKeys.forEach(k => { totalsByKey[k] = 0; });
+     staffRows.forEach(([, v]) => {
+       const c = v.counts || {};
+       summaryKeys.forEach(k => {
+         totalsByKey[k] += Number(c[k] || (k === "teas" ? v.teas : k === "snacks" ? v.snacks : 0) || 0);
+       });
+     });
+ 
+     const custOrders = state.customerLogs.filter(c => c.date === d);
+     const paidAmt = custOrders.filter(c => c.status === "PAID").reduce((s, c) => s + c.amount, 0);
+     const totalAmt = custOrders.reduce((s, c) => s + c.amount, 0);
+     const alertsToday = state.quotaAlerts.filter(a => a.date === d);
+     const scansToday = state.staffScanFeed.filter(s => s.date === d);
+ 
+     const staffTotalsText = summaryKeys.map(k => `${state.quotaLabels[k] || k}: ${totalsByKey[k]}`).join(" | ");
+     document.getElementById("overallBody").innerHTML = `
+       <tr><td>Staff Usage Today</td><td>${staffTotalsText || "0"}</td></tr>
+       <tr><td>Quota Exceeded Alerts Today</td><td class="${alertsToday.length ? "danger" : ""}">${alertsToday.length}</td></tr>
+       <tr><td>Customer Orders Today</td><td>${custOrders.length}</td></tr>
+       <tr><td>Paid Sales / Total Orders</td><td>₹${paidAmt} / ₹${totalAmt}</td></tr>
+     `;
+ 
+     document.getElementById("staffReportBody").innerHTML = staffRows.length
+       ? staffRows.map(([id, v]) => {
+           const c = v.counts || {};
+           const isNoPhone = id === NO_PHONE_STAFF.id;
+           const keysToShow = isNoPhone ? summaryKeys : quotaKeys;
+           const summary = keysToShow.map(k => {
+             const val = c[k] ?? (k === "teas" ? v.teas : k === "snacks" ? v.snacks : 0) ?? 0;
+             if (isNoPhone) return val > 0 || k === "teas" || k === "snacks" ? `${state.quotaLabels[k] || k}: ${val}` : "";
+             return `${state.quotaLabels[k] || k}: ${val}/${state.quota[k]}`;
+           }).filter(Boolean).join(", ");
+           return `<tr><td>${v.name}</td><td>${id}</td><td>${summary}</td></tr>`;
+         }).join("")
+       : `<tr><td colspan="3">இன்று ஸ்டாஃப் பதிவு இல்லை.</td></tr>`;
+ 
+     document.getElementById("adminStaffScanBody").innerHTML = renderStaffScanRows(scansToday);
+ 
+     document.getElementById("quotaAlertBody").innerHTML = alertsToday.length
+       ? alertsToday.map(a => `
+           <tr>
+             <td>${a.time}</td>
+             <td><b>${a.staffName}</b> (${a.staffId})</td>
+             <td>${a.label}</td>
+             <td class="danger">${a.used}/${a.limit}</td>
+             <td>${a.acked ? `<span class="ok">ACKED</span>` : `<button class="dangerbtn" onclick="ackQuotaAlert('${a.id}')">Ack</button>`}</td>
+           </tr>
+         `).join("")
+       : `<tr><td colspan="5">இன்று எல்லை மீறிய அலர்ட் இல்லை.</td></tr>`;
+ 
+     document.getElementById("customerReportBody").innerHTML = renderOrdersTableRows(custOrders);
+ 
+     document.getElementById("upiIdInput").value = state.upiId || "";
+ 
+     document.getElementById("quotaInputsList").innerHTML = quotaKeys.map(k => `
+       <label>${state.quotaLabels[k] || k} (${k}):
+         <input type="number" id="quota_${k}" min="0" value="${state.quota[k]}" style="width:75px" />
+       </label>
+     `).join("");
+ 
+     document.getElementById("adminMenuList").innerHTML = state.menu.map(m => `
+       <div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)">
+         <div><b>${m.name}</b> — ₹${m.price} <span class="note">(${m.category || "item"}${m.quotaKey ? ", quota: " + m.quotaKey : ""})</span></div>
+         <div class="row">
+           <button class="secondary" onclick="editMenuItem('${m.id}')">Edit</button>
+           <button class="warnbtn" onclick="deleteMenuItem('${m.id}')">Delete</button>
+         </div>
+       </div>
+     `).join("");
+   }
+ 
+   const savedLang = localStorage.getItem("teaShopLang");
+   if (savedLang && I18N[savedLang]) document.getElementById("langSelect").value = savedLang;
+   document.getElementById("langSelect").addEventListener("change", applyLanguage);
+   applyLanguage();
+ 
+   const todayOrder = state.customerLogs.find(c => c.date === todayKey());
+   if (todayOrder) updateLastOrderBanner(todayOrder);
+ 
+   const params = new URLSearchParams(window.location.search);
+   if (params.get("mode") === "customer") showView("customer");
+   else if (activeStaff) showView("staff");
+   else showView("home");
+ </script>
+</body>
+</html>
+ 
