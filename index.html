@@ -3,7 +3,7 @@
 <head>
  <meta charset="UTF-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
- <title>Tea Shop App</title>
+ <title>Priyush Tea Shop</title>
  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
  <style>
@@ -64,7 +64,7 @@
    <div class="brand">
      <div class="logo">☕</div>
      <div>
-       <div id="t_title">Tea Shop App</div>
+       <div id="t_title">Priyush Tea Shop</div>
        <div class="row" style="gap:6px">
          <span class="badge" id="syncBadge">Local Mode</span>
          <span class="note" style="color:#f4dec7">Pay Order + Shop QR</span>
@@ -79,12 +79,12 @@
        <option value="hi">हिंदी</option>
        <option value="kn">ಕನ್ನಡ</option>
      </select>
-     <button class="secondary" onclick="showView('home')" id="btnHome">முகப்பு</button>
+     <button type="button" class="secondary" onclick="showView('home')" id="btnHome">முகப்பு</button>
    </div>
  </header>
  
  <main>
-   <!-- Live Staff Scan Alert Banner (Visible to Shopkeeper & Admin) -->
+   <!-- Live Staff Scan Alert Banner -->
    <div id="staffScanLiveBanner" class="card info-banner hidden">
      <div class="row" style="justify-content:space-between">
        <div>
@@ -92,8 +92,8 @@
          <div id="staffScanLiveText" style="font-weight:700;margin-top:4px"></div>
        </div>
        <div class="row">
-         <button class="okbtn" onclick="triggerScanSuccessFeedback()">🔊 Sound</button>
-         <button class="secondary" onclick="dismissStaffScanBanner()">OK</button>
+         <button type="button" class="okbtn" onclick="triggerScanSuccessFeedback()">🔊 Sound</button>
+         <button type="button" class="secondary" onclick="dismissStaffScanBanner()">OK</button>
        </div>
      </div>
    </div>
@@ -106,8 +106,8 @@
          <div id="shopOrderAlertText" style="font-weight:600;margin-top:4px"></div>
        </div>
        <div class="row">
-         <button class="okbtn" onclick="showView('shopkeeper')">Orders பார்க்க</button>
-         <button class="secondary" onclick="dismissShopOrderBanner()">OK</button>
+         <button type="button" class="okbtn" onclick="showView('shopkeeper')">Orders பார்க்க</button>
+         <button type="button" class="secondary" onclick="dismissShopOrderBanner()">OK</button>
        </div>
      </div>
    </div>
@@ -120,8 +120,8 @@
          <div id="adminAlarmText" style="font-weight:600;margin-top:4px"></div>
        </div>
        <div class="row">
-         <button class="dangerbtn" onclick="triggerAlarmFeedback()">🔊 Replay Alarm</button>
-         <button class="secondary" onclick="dismissAdminAlarmBanner()">Acknowledge</button>
+         <button type="button" class="dangerbtn" onclick="triggerAlarmFeedback()">🔊 Replay Alarm</button>
+         <button type="button" class="secondary" onclick="dismissAdminAlarmBanner()">Acknowledge</button>
        </div>
      </div>
    </div>
@@ -131,8 +131,8 @@
      <div class="row" style="justify-content:space-between">
        <div><b id="lblLastOrder">கடைசி ஆர்டர்:</b> <span id="bannerOrderId"></span> — <b>₹<span id="bannerAmount">0</span></b></div>
        <div class="row">
-         <button class="secondary" onclick="copyUpiId()">Copy UPI ID</button>
-         <button class="btn" onclick="openUpiAppManual('gpay')">Open GPay</button>
+         <button type="button" class="secondary" onclick="copyUpiId()">Copy UPI ID</button>
+         <button type="button" class="btn" onclick="openUpiAppManual('gpay')">Open GPay</button>
        </div>
      </div>
    </div>
@@ -141,25 +141,30 @@
    <section id="view-home" class="grid">
      <div class="card">
        <h3 id="hStaffLogin">ஸ்டாஃப் லாகின்</h3>
-       <div class="row" style="margin-bottom:8px">
-         <input id="staffName" placeholder="பெயர் / Name" />
-         <input id="staffId" placeholder="ID Number" />
-       </div>
-       <button onclick="loginStaff()" id="btnStaffEnter">உள்ளே செல்ல</button>
+       <form onsubmit="event.preventDefault(); loginStaff();">
+         <div class="row" style="margin-bottom:8px">
+           <input id="staffName" placeholder="பெயர் / Name" autocomplete="name" />
+           <input id="staffId" placeholder="ID Number" autocomplete="off" />
+         </div>
+         <button type="submit" id="btnStaffEnter">உள்ளே செல்ல</button>
+       </form>
+       <p id="loginStatusMsg" class="note" style="margin-top:8px"></p>
      </div>
  
      <div class="card">
        <h3>ஷாப் கீப்பர் — Customer Menu</h3>
        <p class="note">கடையில் வேலை செய்ற ஷாப் கீப்பர் நேரடியாக Customer Menu, Live Customer Orders, Staff Scan List மற்றும் Staff Menu பயன்படுத்த.</p>
-       <button class="okbtn" onclick="showView('shopkeeper')">Customer Menu திறக்க</button>
+       <button type="button" class="okbtn" onclick="showView('shopkeeper')">Customer Menu திறக்க</button>
      </div>
  
      <div class="card">
        <h3 id="hAdminLogin">Admin (கணக்கு & Settings)</h3>
-       <div class="row" style="margin-bottom:8px">
-         <input id="adminPass" type="password" placeholder="Password" />
-       </div>
-       <button onclick="loginAdmin()">Admin Login</button>
+       <form onsubmit="event.preventDefault(); loginAdmin();">
+         <div class="row" style="margin-bottom:8px">
+           <input id="adminPass" type="password" placeholder="Password" autocomplete="current-password" />
+         </div>
+         <button type="submit">Admin Login</button>
+       </form>
      </div>
    </section>
  
@@ -168,10 +173,10 @@
      <div class="card">
        <div class="row" style="justify-content:space-between">
          <div>
-           <h3 style="margin:0">ஷாப் கீப்பர் — Customer Menu & Live Orders</h3>
-           <div class="note">Google Lens வழியாக வந்த கஸ்டமர் ஆர்டர்கள் மற்றும் ஸ்டாஃப் ஸ்கேன் லிஸ்ட் கீழே நேரடியாகத் தெரியும்.</div>
+           <h3 style="margin:0">Priyush Tea Shop — Customer Menu & Live Orders</h3>
+           <div class="note">கஸ்டமர் ஆர்டர்கள் மற்றும் ஸ்டாஃப் ஸ்கேன் லிஸ்ட் கீழே நேரடியாகத் தெரியும்.</div>
          </div>
-         <button class="secondary" onclick="showView('home')">முகப்பு</button>
+         <button type="button" class="secondary" onclick="showView('home')">முகப்பு</button>
        </div>
  
        <div class="box-sub">
@@ -197,7 +202,7 @@
        <div class="box-sub">
          <div class="row" style="justify-content:space-between;margin-bottom:8px">
            <h4 style="margin:0">Staff Scan List (யார் யார் ஸ்கேன் பண்ணாங்க)</h4>
-           <button class="warnbtn" onclick="resetStaffScanFeed()">Reset Scan List</button>
+           <button type="button" class="warnbtn" onclick="resetStaffScanFeed()">Reset Scan List</button>
          </div>
          <table>
            <thead>
@@ -217,15 +222,15 @@
        <hr style="border:none;border-top:1px solid var(--line);margin:12px 0" />
        <div class="row" style="justify-content:space-between">
          <div><b>Total: ₹<span id="shopkeeperCartTotal">0</span></b></div>
-         <button onclick="payOrderFromShopkeeper()">Create Order & Amount QR</button>
+         <button type="button" onclick="payOrderFromShopkeeper()">Create Order & Amount QR</button>
        </div>
  
        <div class="box-sub" style="margin-top:18px">
          <div class="row" style="justify-content:space-between">
            <h4 style="margin:0">Staff Menu — Local / No-Phone Workers</h4>
-           <button class="warnbtn" onclick="resetNoPhoneStaffMenu()">Reset Staff Menu (0)</button>
+           <button type="button" class="warnbtn" onclick="resetNoPhoneStaffMenu()">Reset Staff Menu (0)</button>
          </div>
-         <p class="note">மொபைல் இல்லாத ஸ்டாஃப்-க்கு <b>Add (+1)</b> கொடுத்தால் ஆட் அலாரம்/வைப்ரேஷன் வந்து <b>Local / No-Phone Workers (NO-PHONE-STAFF)</b> கணக்கில் சேரும்.</p>
+         <p class="note">மொபைல் இல்லாத ஸ்டாஃப்-க்கு <b>Add (+1)</b> கொடுத்தால் அலாரம்/வைப்ரேஷன் வந்து <b>Local / No-Phone Workers (NO-PHONE-STAFF)</b> கணக்கில் சேரும்.</p>
          <div id="shopkeeperNoPhoneStaffMenu"></div>
          <p id="shopkeeperNoPhoneMsg" style="margin-top:8px"></p>
        </div>
@@ -240,13 +245,13 @@
            <h3 id="staffWelcome"></h3>
            <div id="staffQuotaStatus" class="note"></div>
          </div>
-         <button class="secondary" onclick="logoutStaff()">Logout</button>
+         <button type="button" class="secondary" onclick="logoutStaff()">Logout</button>
        </div>
        <hr style="border:none;border-top:1px solid var(--line);margin:12px 0" />
        <div class="row">
          <select id="claimKind"></select>
-         <button onclick="startStaffScanner()">📷 Scan Staff QR</button>
-         <button class="secondary" onclick="stopScanner()">Stop Camera</button>
+         <button type="button" onclick="startStaffScanner()">📷 Scan Staff QR</button>
+         <button type="button" class="secondary" onclick="stopScanner()">Stop Camera</button>
        </div>
        <div id="scannerBox" class="hidden" style="margin-top:12px">
          <video id="qrVideo" playsinline muted></video>
@@ -255,12 +260,12 @@
        <div id="staffSuccessBox" class="box-sub ok-banner hidden" style="margin-top:12px">
          <div class="ok">🔔 ஸ்கேன் ஆகிவிட்டது! (Scan Confirmed)</div>
          <div id="staffSuccessDetail" style="margin-top:4px;font-weight:600"></div>
-         <button class="okbtn" style="margin-top:8px" onclick="hideStaffSuccess()">OK</button>
+         <button type="button" class="okbtn" style="margin-top:8px" onclick="hideStaffSuccess()">OK</button>
        </div>
        <div id="staffAlertBox" class="box-sub alarm-banner hidden" style="margin-top:12px">
          <div class="danger">🚨 எல்லை மீறிய கோரிக்கை (Quota Limit Reached)!</div>
          <div id="staffAlertDetail" style="margin-top:4px;font-weight:600"></div>
-         <button class="secondary" style="margin-top:8px" onclick="hideStaffAlert()">OK</button>
+         <button type="button" class="secondary" style="margin-top:8px" onclick="hideStaffAlert()">OK</button>
        </div>
        <p id="staffMsg" style="margin-top:10px"></p>
      </div>
@@ -274,7 +279,7 @@
        <hr style="border:none;border-top:1px solid var(--line);margin:12px 0" />
        <div class="row" style="justify-content:space-between">
          <div><b>Total: ₹<span id="cartTotal">0</span></b></div>
-         <button onclick="payOrderCustomer()">Pay Order</button>
+         <button type="button" onclick="payOrderCustomer()">Pay Order</button>
        </div>
  
        <div id="paymentFallbackBox" class="pay-box hidden">
@@ -282,10 +287,10 @@
          <div style="margin-top:4px"><b>UPI ID:</b> <span id="payUpiText"></span></div>
          <p class="note" id="lblUpiHint">UPI ID காப்பி ஆகிவிட்டது. Google Pay திறந்ததும் உள்ளே சென்று Scan QR அல்லது Pay by UPI ID மூலம் கைமுறையாகப் பணம் கட்டவும்.</p>
          <div class="row" style="margin-top:8px">
-           <button id="gpayBtn" class="btn" onclick="openUpiAppManual('gpay')">GPay</button>
-           <button id="phonepeBtn" class="btn secondary" onclick="openUpiAppManual('phonepe')">PhonePe</button>
-           <button id="paytmBtn" class="btn secondary" onclick="openUpiAppManual('paytm')">Paytm</button>
-           <button class="secondary" onclick="copyUpiId()">Copy UPI ID</button>
+           <button type="button" id="gpayBtn" class="btn" onclick="openUpiAppManual('gpay')">GPay</button>
+           <button type="button" id="phonepeBtn" class="btn secondary" onclick="openUpiAppManual('phonepe')">PhonePe</button>
+           <button type="button" id="paytmBtn" class="btn secondary" onclick="openUpiAppManual('paytm')">Paytm</button>
+           <button type="button" class="secondary" onclick="copyUpiId()">Copy UPI ID</button>
          </div>
        </div>
      </div>
@@ -294,11 +299,11 @@
    <!-- ADMIN -->
    <section id="view-admin" class="hidden">
      <div class="tabs">
-       <button class="tab active" onclick="switchAdminTab('customer', this)">Customer லிஸ்ட் & Amount QR</button>
-       <button class="tab secondary" onclick="switchAdminTab('overall', this)">Overall கணக்கு</button>
-       <button class="tab secondary" onclick="switchAdminTab('staff', this)">Staff லிஸ்ட்</button>
-       <button class="tab secondary" onclick="switchAdminTab('qr', this)">Shop QR Codes</button>
-       <button class="tab secondary" onclick="switchAdminTab('settings', this)">Settings</button>
+       <button type="button" class="tab active" onclick="switchAdminTab('customer', this)">Customer லிஸ்ட் & Amount QR</button>
+       <button type="button" class="tab secondary" onclick="switchAdminTab('overall', this)">Overall கணக்கு</button>
+       <button type="button" class="tab secondary" onclick="switchAdminTab('staff', this)">Staff லிஸ்ட்</button>
+       <button type="button" class="tab secondary" onclick="switchAdminTab('qr', this)">Shop QR Codes</button>
+       <button type="button" class="tab secondary" onclick="switchAdminTab('settings', this)">Settings</button>
      </div>
  
      <div id="admin-customer" class="card">
@@ -334,7 +339,7 @@
        </table>
        <div class="row" style="justify-content:space-between;margin-top:16px">
          <h4 style="margin:0">Live Staff Scan Log (Today)</h4>
-         <button class="warnbtn" onclick="resetStaffScanFeed()">Reset Scan List</button>
+         <button type="button" class="warnbtn" onclick="resetStaffScanFeed()">Reset Scan List</button>
        </div>
        <table>
          <thead><tr><th>Time</th><th>Staff</th><th>Item</th><th>Count</th></tr></thead>
@@ -354,14 +359,14 @@
            <div><b>Staff Only QR Code</b></div>
            <canvas id="staffQrCanvas" width="220" height="220"></canvas>
            <div style="margin-top:8px">
-             <button class="secondary" onclick="downloadCanvas('staffQrCanvas', 'staff-qr.png')">Download Staff QR</button>
+             <button type="button" class="secondary" onclick="downloadCanvas('staffQrCanvas', 'staff-qr.png')">Download Staff QR</button>
            </div>
          </div>
          <div class="qr-box">
            <div><b>Customer Menu QR Code</b></div>
            <canvas id="menuQrCanvas" width="220" height="220"></canvas>
            <div style="margin-top:8px">
-             <button class="secondary" onclick="downloadCanvas('menuQrCanvas', 'customer-menu-qr.png')">Download Menu QR</button>
+             <button type="button" class="secondary" onclick="downloadCanvas('menuQrCanvas', 'customer-menu-qr.png')">Download Menu QR</button>
            </div>
          </div>
        </div>
@@ -369,24 +374,21 @@
  
      <div id="admin-settings" class="card hidden">
        <h3>Settings</h3>
- 
        <div class="box-sub">
          <h4>Shop UPI ID (QR / Payment Account)</h4>
          <div class="row">
            <input id="upiIdInput" placeholder="Shop UPI ID (e.g. shop@okaxis)" style="min-width:240px" />
-           <button onclick="saveUpiId()">UPI Save</button>
+           <button type="button" onclick="saveUpiId()">UPI Save</button>
          </div>
        </div>
- 
        <div class="box-sub">
          <h4>Admin Password மாற்றம்</h4>
          <div class="row">
            <input id="oldAdminPass" type="password" placeholder="Current Password" />
            <input id="newAdminPass" type="password" placeholder="New Password (min 4)" />
-           <button onclick="changeAdminPassword()">Update Password</button>
+           <button type="button" onclick="changeAdminPassword()">Update Password</button>
          </div>
        </div>
- 
        <div class="box-sub">
          <h4>Staff Quota / கணக்கு அமைப்புகள்</h4>
          <div id="quotaInputsList" class="row" style="margin-bottom:10px"></div>
@@ -394,13 +396,12 @@
            <input id="newQuotaKey" placeholder="New Quota Key (e.g. vadai, juice)" style="width:180px" />
            <input id="newQuotaLabel" placeholder="Label (e.g. வடை)" style="width:140px" />
            <input id="newQuotaLimit" type="number" min="0" value="1" style="width:80px" />
-           <button class="secondary" onclick="addQuotaCategory()">+ Add Quota</button>
+           <button type="button" class="secondary" onclick="addQuotaCategory()">+ Add Quota</button>
          </div>
-         <button onclick="saveQuota()">Save Quota</button>
+         <button type="button" onclick="saveQuota()">Save Quota</button>
        </div>
- 
        <div class="box-sub">
-         <h4>புதிய மெனு ஐட்டம் சேர்க்க / மாற்ற (Juice, Vadai, Snacks...)</h4>
+         <h4>புதிய மெனு ஐட்டம் சேர்க்க / மாற்ற</h4>
          <div class="row" style="margin-bottom:10px">
            <input id="newItemName" placeholder="Item Name (e.g. Lemon Juice)" style="width:190px" />
            <input id="newItemPrice" type="number" min="1" placeholder="Price ₹" style="width:100px" />
@@ -409,18 +410,16 @@
              <option value="snack">snack</option>
              <option value="juice">juice</option>
            </select>
-           <input id="newItemQuotaKey" placeholder="Quota key (optional, e.g. juice)" style="width:180px" />
-           <button onclick="addMenuItem()">+ Add Item</button>
+           <input id="newItemQuotaKey" placeholder="Quota key (optional)" style="width:180px" />
+           <button type="button" onclick="addMenuItem()">+ Add Item</button>
          </div>
          <div id="adminMenuList"></div>
        </div>
- 
        <div class="box-sub">
-         <h4>இன்றைய கணக்கு Reset (புதிய நாள் / ஷிப்ட்)</h4>
-         <p class="note">நாள் மாறும்போது தானாகவே 0-லிருந்து தொடங்கும். இடையிலேயே ரீசெட் செய்ய வேண்டுமானால் கீழே உள்ள பட்டனைப் பயன்படுத்தவும்.</p>
+         <h4>இன்றைய கணக்கு Reset</h4>
          <div class="row">
-           <button class="secondary" onclick="resetTodayStaff()">Reset Today Staff Only</button>
-           <button class="warnbtn" onclick="resetTodayAll()">Reset Today All (Staff + Orders)</button>
+           <button type="button" class="secondary" onclick="resetTodayStaff()">Reset Today Staff Only</button>
+           <button type="button" class="warnbtn" onclick="resetTodayAll()">Reset Today All (Staff + Orders)</button>
          </div>
        </div>
      </div>
@@ -434,8 +433,8 @@
      <canvas id="modalOrderCanvas" width="240" height="240"></canvas>
      <p class="note" id="modalOrderMeta"></p>
      <div class="row" style="justify-content:center;margin-top:10px">
-       <button class="okbtn" id="modalConfirmBtn">Paid Confirm</button>
-       <button class="secondary" onclick="closeOrderModal()">Close</button>
+       <button type="button" class="okbtn" id="modalConfirmBtn">Paid Confirm</button>
+       <button type="button" class="secondary" onclick="closeOrderModal()">Close</button>
      </div>
    </div>
  </div>
@@ -446,8 +445,8 @@
      <div class="danger" style="font-size:20px">🚨 QUOTA ALARM!</div>
      <p id="alarmModalBody" style="font-weight:700;margin:12px 0"></p>
      <div class="row" style="justify-content:center;gap:10px">
-       <button class="dangerbtn" onclick="triggerAlarmFeedback()">🔊 Tone + Vibrate</button>
-       <button class="secondary" onclick="closeQuotaAlarmModal()">Stop / Close</button>
+       <button type="button" class="dangerbtn" onclick="triggerAlarmFeedback()">🔊 Tone + Vibrate</button>
+       <button type="button" class="secondary" onclick="closeQuotaAlarmModal()">Stop / Close</button>
      </div>
    </div>
  </div>
@@ -470,6 +469,25 @@
      { kind: "snacks", label: "ஸ்நாக்ஸ் (Snack)" }
    ];
    const todayKey = () => new Date().toISOString().slice(0, 10);
+ 
+   // Safe storage wrapper (prevents freeze on Galaxy A06 / restricted browsers)
+   const memoryStore = {};
+   function safeGet(key, fallback = null) {
+     try {
+       const v = localStorage.getItem(key);
+       return v !== null ? v : (memoryStore[key] ?? fallback);
+     } catch (_) {
+       return memoryStore[key] ?? fallback;
+     }
+   }
+   function safeSet(key, val) {
+     memoryStore[key] = val;
+     try { localStorage.setItem(key, val); } catch (_) {}
+   }
+   function safeRemove(key) {
+     delete memoryStore[key];
+     try { localStorage.removeItem(key); } catch (_) {}
+   }
  
    const I18N = {
      ta: {
@@ -542,15 +560,19 @@
      return merged;
    }
  
-   let state = normalizeState(JSON.parse(localStorage.getItem("teaShopState_v3") || "null"));
-   let activeStaff = JSON.parse(localStorage.getItem("teaShopActiveStaff_v3") || "null");
+   function safeJsonParse(raw, fallback) {
+     try { return JSON.parse(raw); } catch (_) { return fallback; }
+   }
+ 
+   let state = normalizeState(safeJsonParse(safeGet("teaShopState_v3", "null"), null));
+   let activeStaff = safeJsonParse(safeGet("teaShopActiveStaff_v3", "null"), null);
    let cart = {};
    let scanStream = null;
    let scanRaf = null;
    let cloudEnabled = false;
-   let seenAlertIds = new Set(JSON.parse(localStorage.getItem("teaShopSeenAlerts") || "[]"));
-   let seenOrderIds = new Set(JSON.parse(localStorage.getItem("teaShopSeenOrders") || "[]"));
-   let seenScanIds = new Set(JSON.parse(localStorage.getItem("teaShopSeenScans") || "[]"));
+   let seenAlertIds = new Set(safeJsonParse(safeGet("teaShopSeenAlerts", "[]"), []));
+   let seenOrderIds = new Set(safeJsonParse(safeGet("teaShopSeenOrders", "[]"), []));
+   let seenScanIds = new Set(safeJsonParse(safeGet("teaShopSeenScans", "[]"), []));
    let isAdminLoggedIn = false;
  
    let audioCtx = null;
@@ -558,44 +580,36 @@
      const Ctx = window.AudioContext || window.webkitAudioContext;
      if (!Ctx) return null;
      if (!audioCtx) audioCtx = new Ctx();
-     if (audioCtx.state === "suspended") audioCtx.resume();
+     if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
      return audioCtx;
    }
  
    function playBoostedTone(freqs, stepSec, durationSec, peakGain, waveType = "triangle") {
      const ctx = getAudioCtx();
      if (!ctx) return;
- 
      const compressor = ctx.createDynamicsCompressor();
      compressor.threshold.value = -12;
      compressor.knee.value = 18;
      compressor.ratio.value = 8;
      compressor.attack.value = 0.003;
      compressor.release.value = 0.15;
- 
      const masterGain = ctx.createGain();
      masterGain.gain.value = 1.0;
- 
      compressor.connect(masterGain);
      masterGain.connect(ctx.destination);
- 
      const now = ctx.currentTime + 0.02;
      freqs.forEach((freq, i) => {
        const start = now + i * stepSec;
        const osc = ctx.createOscillator();
        const gain = ctx.createGain();
- 
        osc.type = waveType;
        osc.frequency.setValueAtTime(freq, start);
- 
        gain.gain.setValueAtTime(0.001, start);
        gain.gain.exponentialRampToValueAtTime(peakGain, start + 0.015);
        gain.gain.setValueAtTime(peakGain, start + durationSec - 0.04);
        gain.gain.exponentialRampToValueAtTime(0.001, start + durationSec);
- 
        osc.connect(gain);
        gain.connect(compressor);
- 
        osc.start(start);
        osc.stop(start + durationSec + 0.02);
      });
@@ -603,16 +617,12 @@
  
    window.triggerScanSuccessFeedback = function() {
      try { if (navigator.vibrate) navigator.vibrate([260, 90, 260, 90, 320]); } catch (_) {}
-     try {
-       playBoostedTone([1046, 1568, 1046, 1568, 1318, 1760], 0.11, 0.14, 0.95, "square");
-     } catch (_) {}
+     try { playBoostedTone([1046, 1568, 1046, 1568, 1318, 1760], 0.11, 0.14, 0.95, "square"); } catch (_) {}
    };
  
    window.triggerAlarmFeedback = function() {
      try { if (navigator.vibrate) navigator.vibrate([600, 150, 600, 150, 800]); } catch (_) {}
-     try {
-       playBoostedTone([980, 1480, 980, 1480, 1240, 1660, 980, 1480], 0.13, 0.18, 1.0, "sawtooth");
-     } catch (_) {}
+     try { playBoostedTone([980, 1480, 980, 1480, 1240, 1660, 980, 1480], 0.13, 0.18, 1.0, "sawtooth"); } catch (_) {}
    };
  
    function openQuotaAlarmModal(message) {
@@ -630,60 +640,47 @@
      document.getElementById("adminAlarmBanner").classList.add("hidden");
      closeQuotaAlarmModal();
    };
- 
    window.dismissShopOrderBanner = function() {
      document.getElementById("shopOrderAlertBanner").classList.add("hidden");
    };
- 
    window.dismissStaffScanBanner = function() {
      document.getElementById("staffScanLiveBanner").classList.add("hidden");
    };
- 
    window.hideStaffAlert = function() {
      document.getElementById("staffAlertBox").classList.add("hidden");
      closeQuotaAlarmModal();
    };
- 
    window.hideStaffSuccess = function() {
      document.getElementById("staffSuccessBox").classList.add("hidden");
    };
  
    function checkNewStaffScans() {
-     const isCustomerPage = !document.getElementById("view-customer").classList.contains("hidden");
-     if (isCustomerPage) return;
-     const d = todayKey();
-     const latest = state.staffScanFeed.find(s => s.date === d);
-     if (!latest) return;
-     if (!seenScanIds.has(latest.id)) {
-       seenScanIds.add(latest.id);
-       localStorage.setItem("teaShopSeenScans", JSON.stringify([...seenScanIds].slice(-200)));
-       document.getElementById("staffScanLiveText").textContent =
-         `${latest.staffName} (${latest.staffId}) — ${latest.label} (${latest.used}/${latest.limit}) @ ${latest.time}`;
-       document.getElementById("staffScanLiveBanner").classList.remove("hidden");
-       triggerScanSuccessFeedback();
-     }
+     if (!document.getElementById("view-customer").classList.contains("hidden")) return;
+     const latest = state.staffScanFeed.find(s => s.date === todayKey());
+     if (!latest || seenScanIds.has(latest.id)) return;
+     seenScanIds.add(latest.id);
+     safeSet("teaShopSeenScans", JSON.stringify([...seenScanIds].slice(-200)));
+     document.getElementById("staffScanLiveText").textContent =
+       `${latest.staffName} (${latest.staffId}) — ${latest.label} (${latest.used}/${latest.limit}) @ ${latest.time}`;
+     document.getElementById("staffScanLiveBanner").classList.remove("hidden");
+     triggerScanSuccessFeedback();
    }
  
    function checkNewCustomerOrders() {
-     const isCustomerPage = !document.getElementById("view-customer").classList.contains("hidden");
-     if (isCustomerPage) return;
-     const d = todayKey();
-     const latest = state.customerLogs.find(c => c.date === d && c.source === "customer");
-     if (!latest) return;
-     if (!seenOrderIds.has(latest.orderId)) {
-       seenOrderIds.add(latest.orderId);
-       localStorage.setItem("teaShopSeenOrders", JSON.stringify([...seenOrderIds].slice(-100)));
-       document.getElementById("shopOrderAlertText").textContent =
-         `${latest.orderId} — ${latest.itemsText} (₹${latest.amount})`;
-       document.getElementById("shopOrderAlertBanner").classList.remove("hidden");
-       triggerScanSuccessFeedback();
-     }
+     if (!document.getElementById("view-customer").classList.contains("hidden")) return;
+     const latest = state.customerLogs.find(c => c.date === todayKey() && c.source === "customer");
+     if (!latest || seenOrderIds.has(latest.orderId)) return;
+     seenOrderIds.add(latest.orderId);
+     safeSet("teaShopSeenOrders", JSON.stringify([...seenOrderIds].slice(-100)));
+     document.getElementById("shopOrderAlertText").textContent =
+       `${latest.orderId} — ${latest.itemsText} (₹${latest.amount})`;
+     document.getElementById("shopOrderAlertBanner").classList.remove("hidden");
+     triggerScanSuccessFeedback();
    }
  
    function checkNewAdminAlerts() {
      if (!isAdminLoggedIn) return;
-     const d = todayKey();
-     const unacked = state.quotaAlerts.filter(a => a.date === d && !a.acked);
+     const unacked = state.quotaAlerts.filter(a => a.date === todayKey() && !a.acked);
      if (!unacked.length) {
        document.getElementById("adminAlarmBanner").classList.add("hidden");
        return;
@@ -694,58 +691,59 @@
      document.getElementById("adminAlarmBanner").classList.remove("hidden");
      if (!seenAlertIds.has(latest.id)) {
        seenAlertIds.add(latest.id);
-       localStorage.setItem("teaShopSeenAlerts", JSON.stringify([...seenAlertIds].slice(-100)));
+       safeSet("teaShopSeenAlerts", JSON.stringify([...seenAlertIds].slice(-100)));
        openQuotaAlarmModal(msg);
      }
    }
  
+   // Non-blocking Firebase init
    if (FIREBASE_CONFIG) {
-     const { initializeApp } = await import("https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js");
-     const { getFirestore, doc, setDoc, onSnapshot } = await import("https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js");
-     const app = initializeApp(FIREBASE_CONFIG);
-     const db = getFirestore(app);
-     cloudEnabled = true;
-     document.getElementById("syncBadge").textContent = "Firebase Live";
-     const shopRef = doc(db, "shops", SHOP_ID);
-     onSnapshot(shopRef, (snap) => {
-       if (snap.exists()) {
-         state = normalizeState(snap.data());
-         localStorage.setItem("teaShopState_v3", JSON.stringify(state));
-         renderClaimSelect();
-         if (!document.getElementById("view-customer").classList.contains("hidden")) renderCustomerMenu();
-         if (!document.getElementById("view-shopkeeper").classList.contains("hidden")) renderShopkeeperView();
-         if (!document.getElementById("view-staff").classList.contains("hidden")) renderStaff();
-         if (!document.getElementById("view-admin").classList.contains("hidden")) renderAdmin();
-         checkNewStaffScans();
-         checkNewCustomerOrders();
-         checkNewAdminAlerts();
-       }
-     });
-     window._saveCloud = async () => {
-       await setDoc(shopRef, {
-         adminPass: state.adminPass,
-         upiId: state.upiId,
-         quota: state.quota,
-         quotaLabels: state.quotaLabels,
-         menu: state.menu,
-         staffLogs: state.staffLogs,
-         staffScanFeed: state.staffScanFeed,
-         customerLogs: state.customerLogs,
-         quotaAlerts: state.quotaAlerts
+     import("https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js")
+       .then(async ({ initializeApp }) => {
+         const { getFirestore, doc, setDoc, onSnapshot } = await import("https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js");
+         const app = initializeApp(FIREBASE_CONFIG);
+         const db = getFirestore(app);
+         cloudEnabled = true;
+         document.getElementById("syncBadge").textContent = "Firebase Live";
+         const shopRef = doc(db, "shops", SHOP_ID);
+         onSnapshot(shopRef, (snap) => {
+           if (!snap.exists()) return;
+           state = normalizeState(snap.data());
+           safeSet("teaShopState_v3", JSON.stringify(state));
+           renderClaimSelect();
+           if (!document.getElementById("view-customer").classList.contains("hidden")) renderCustomerMenu();
+           if (!document.getElementById("view-shopkeeper").classList.contains("hidden")) renderShopkeeperView();
+           if (!document.getElementById("view-staff").classList.contains("hidden")) renderStaff();
+           if (!document.getElementById("view-admin").classList.contains("hidden")) renderAdmin();
+           checkNewStaffScans();
+           checkNewCustomerOrders();
+           checkNewAdminAlerts();
+         });
+         window._saveCloud = async () => {
+           await setDoc(shopRef, {
+             adminPass: state.adminPass, upiId: state.upiId, quota: state.quota,
+             quotaLabels: state.quotaLabels, menu: state.menu, staffLogs: state.staffLogs,
+             staffScanFeed: state.staffScanFeed, customerLogs: state.customerLogs, quotaAlerts: state.quotaAlerts
+           });
+         };
+       })
+       .catch(() => {
+         document.getElementById("syncBadge").textContent = "Local Mode";
        });
-     };
    }
  
    function saveState() {
-     localStorage.setItem("teaShopState_v3", JSON.stringify(state));
-     if (cloudEnabled && window._saveCloud) window._saveCloud();
+     safeSet("teaShopState_v3", JSON.stringify(state));
+     if (cloudEnabled && window._saveCloud) {
+       window._saveCloud().catch(() => {});
+     }
    }
  
    function applyLanguage() {
      const l = document.getElementById("langSelect").value;
      const t = I18N[l] || I18N.ta;
      document.documentElement.lang = l;
-     localStorage.setItem("teaShopLang", l);
+     safeSet("teaShopLang", l);
      document.getElementById("btnHome").textContent = t.home;
      document.getElementById("lblLastOrder").textContent = t.lastOrder;
      document.getElementById("hStaffLogin").textContent = t.staffLogin;
@@ -773,7 +771,7 @@
  
    function buildModalQrPayload(amount, orderId) {
      const upi = (state.upiId || "teashop@okaxis").trim();
-     return `upi://pay?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent("Tea Shop")}&am=${amount}&cu=INR&tn=${encodeURIComponent(orderId)}`;
+     return `upi://pay?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent("Priyush Tea Shop")}&am=${amount}&cu=INR&tn=${encodeURIComponent(orderId)}`;
    }
  
    async function copyShopUpiSilent() {
@@ -790,8 +788,7 @@
  
    window.openUpiAppManual = async function(appKey) {
      await copyShopUpiSilent();
-     const ua = navigator.userAgent || "";
-     const isAndroid = /Android/i.test(ua);
+     const isAndroid = /Android/i.test(navigator.userAgent || "");
      const packages = {
        gpay: "com.google.android.apps.nbu.paisa.user",
        phonepe: "com.phonepe.app",
@@ -821,7 +818,6 @@
      const ctx = canvas.getContext("2d");
      ctx.fillStyle = "#fff";
      ctx.fillRect(0, 0, canvas.width, canvas.height);
- 
      if (window.QRCode && typeof QRCode.toCanvas === "function") {
        try {
          const temp = document.createElement("canvas");
@@ -847,40 +843,55 @@
    };
  
    window.showView = function(name) {
-     ["home", "shopkeeper", "staff", "customer", "admin"].forEach(v => {
-       document.getElementById("view-" + v).classList.toggle("hidden", v !== name);
-     });
-     if (name === "shopkeeper") {
-       document.getElementById("shopOrderAlertBanner").classList.add("hidden");
-     }
-     if (name !== "admin") {
-       isAdminLoggedIn = false;
-       document.getElementById("adminAlarmBanner").classList.add("hidden");
-     }
-     stopScanner();
-     if (name === "shopkeeper") renderShopkeeperView();
-     if (name === "staff") renderStaff();
-     if (name === "customer") renderCustomerMenu();
-     if (name === "admin") {
-       renderAdmin();
-       drawQrToCanvas("staffQrCanvas", STAFF_QR_PAYLOAD, 220);
-       drawQrToCanvas("menuQrCanvas", getCustomerMenuUrl(), 220);
-       checkNewAdminAlerts();
+     try {
+       ["home", "shopkeeper", "staff", "customer", "admin"].forEach(v => {
+         const el = document.getElementById("view-" + v);
+         if (el) el.classList.toggle("hidden", v !== name);
+       });
+       if (name === "shopkeeper") document.getElementById("shopOrderAlertBanner").classList.add("hidden");
+       if (name !== "admin") {
+         isAdminLoggedIn = false;
+         document.getElementById("adminAlarmBanner").classList.add("hidden");
+       }
+       stopScanner();
+       if (name === "shopkeeper") renderShopkeeperView();
+       if (name === "staff") renderStaff();
+       if (name === "customer") renderCustomerMenu();
+       if (name === "admin") {
+         renderAdmin();
+         drawQrToCanvas("staffQrCanvas", STAFF_QR_PAYLOAD, 220);
+         drawQrToCanvas("menuQrCanvas", getCustomerMenuUrl(), 220);
+         checkNewAdminAlerts();
+       }
+     } catch (err) {
+       alert("View error: " + (err?.message || err));
      }
    };
  
    window.loginStaff = function() {
-     const name = document.getElementById("staffName").value.trim();
-     const id = document.getElementById("staffId").value.trim();
-     if (!name || !id) return alert("பெயர் மற்றும் ID நம்பர் உள்ளிடவும்.");
-     activeStaff = { name, id };
-     localStorage.setItem("teaShopActiveStaff_v3", JSON.stringify(activeStaff));
-     showView("staff");
+     try {
+       const nameEl = document.getElementById("staffName");
+       const idEl = document.getElementById("staffId");
+       const msgEl = document.getElementById("loginStatusMsg");
+       const name = (nameEl?.value || "").trim();
+       const id = (idEl?.value || "").trim();
+       if (!name || !id) {
+         if (msgEl) msgEl.innerHTML = `<span class="danger">பெயர் மற்றும் ID நம்பர் உள்ளிடவும்.</span>`;
+         alert("பெயர் மற்றும் ID நம்பர் உள்ளிடவும்.");
+         return;
+       }
+       activeStaff = { name, id };
+       safeSet("teaShopActiveStaff_v3", JSON.stringify(activeStaff));
+       if (msgEl) msgEl.textContent = "உள்ளே செல்கிறது...";
+       showView("staff");
+     } catch (err) {
+       alert("Login error: " + (err?.message || err));
+     }
    };
  
    window.logoutStaff = function() {
      activeStaff = null;
-     localStorage.removeItem("teaShopActiveStaff_v3");
+     safeRemove("teaShopActiveStaff_v3");
      showView("home");
    };
  
@@ -962,19 +973,12 @@
      if (used >= limit) {
        const alertObj = {
          id: "ALT-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
-         date: d,
-         time: new Date().toLocaleTimeString(),
-         staffName: activeStaff.name,
-         staffId: activeStaff.id,
-         kind,
-         label,
-         used,
-         limit,
-         acked: false
+         date: d, time: new Date().toLocaleTimeString(),
+         staffName: activeStaff.name, staffId: activeStaff.id,
+         kind, label, used, limit, acked: false
        };
        state.quotaAlerts.unshift(alertObj);
        saveState();
- 
        const detail = `${label}: ${used}/${limit} முடிந்தது. மீண்டும் ஸ்கேன் செய்ததால் Shopkeeper-க்கு அலாரம் அனுப்பப்பட்டது.`;
        document.getElementById("staffSuccessBox").classList.add("hidden");
        document.getElementById("staffAlertDetail").textContent = detail;
@@ -991,19 +995,13 @@
  
      const scanRecord = {
        id: "SCN-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
-       date: d,
-       time: new Date().toLocaleTimeString(),
-       staffName: activeStaff.name,
-       staffId: activeStaff.id,
-       kind,
-       label,
-       used: nextUsed,
-       limit
+       date: d, time: new Date().toLocaleTimeString(),
+       staffName: activeStaff.name, staffId: activeStaff.id,
+       kind, label, used: nextUsed, limit
      };
      seenScanIds.add(scanRecord.id);
-     localStorage.setItem("teaShopSeenScans", JSON.stringify([...seenScanIds].slice(-200)));
+     safeSet("teaShopSeenScans", JSON.stringify([...seenScanIds].slice(-200)));
      state.staffScanFeed.unshift(scanRecord);
- 
      saveState();
  
      document.getElementById("staffAlertBox").classList.add("hidden");
@@ -1024,20 +1022,15 @@
  
      const scanRecord = {
        id: "SCN-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
-       date: d,
-       time: new Date().toLocaleTimeString(),
-       staffName: NO_PHONE_STAFF.name,
-       staffId: NO_PHONE_STAFF.id,
-       kind,
-       label,
-       used: nextUsed,
-       limit: "-"
+       date: d, time: new Date().toLocaleTimeString(),
+       staffName: NO_PHONE_STAFF.name, staffId: NO_PHONE_STAFF.id,
+       kind, label, used: nextUsed, limit: "-"
      };
      seenScanIds.add(scanRecord.id);
-     localStorage.setItem("teaShopSeenScans", JSON.stringify([...seenScanIds].slice(-200)));
+     safeSet("teaShopSeenScans", JSON.stringify([...seenScanIds].slice(-200)));
      state.staffScanFeed.unshift(scanRecord);
- 
      saveState();
+ 
      const msgHtml = `<span class="ok">🔔 ஆட் ஆகிவிட்டது! ${label} — Total: ${nextUsed}</span>`;
      const shopMsg = document.getElementById("shopkeeperNoPhoneMsg");
      if (shopMsg) shopMsg.innerHTML = msgHtml;
@@ -1048,7 +1041,7 @@
  
    window.resetStaffScanFeed = function() {
      const d = todayKey();
-     if (!confirm("இன்றைய Staff Scan List-ஐ முழுமையாக ரீசெட் செய்யவா? (அந்த லிஸ்ட் மறைந்துவிடும்)")) return;
+     if (!confirm("இன்றைய Staff Scan List-ஐ முழுமையாக ரீசெட் செய்யவா?")) return;
      state.staffScanFeed = state.staffScanFeed.filter(s => s.date !== d);
      saveState();
      document.getElementById("staffScanLiveBanner").classList.add("hidden");
@@ -1061,15 +1054,12 @@
      if (!confirm("Staff Menu (No-Phone Workers) கணக்கை 0-க்கு ரீசெட் செய்யவா?")) return;
      state.staffLogs[d] = state.staffLogs[d] || {};
      state.staffLogs[d][NO_PHONE_STAFF.id] = {
-       name: NO_PHONE_STAFF.name,
-       teas: 0,
-       snacks: 0,
+       name: NO_PHONE_STAFF.name, teas: 0, snacks: 0,
        counts: { teas: 0, coffee: 0, snacks: 0 }
      };
      saveState();
-     const msgHtml = `<span class="ok">🔄 Staff Menu Reset ஆகிவிட்டது (0).</span>`;
      const shopMsg = document.getElementById("shopkeeperNoPhoneMsg");
-     if (shopMsg) shopMsg.innerHTML = msgHtml;
+     if (shopMsg) shopMsg.innerHTML = `<span class="ok">🔄 Staff Menu Reset ஆகிவிட்டது (0).</span>`;
      if (!document.getElementById("view-admin").classList.contains("hidden")) renderAdmin();
      if (!document.getElementById("view-shopkeeper").classList.contains("hidden")) renderShopkeeperView();
    };
@@ -1120,9 +1110,9 @@
        <div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)">
          <div><b>${item.name}</b> — ₹${item.price} <span class="note">(${item.category || "item"})</span></div>
          <div class="row">
-           <button class="secondary" onclick="changeQty('${item.id}', -1)">-</button>
+           <button type="button" class="secondary" onclick="changeQty('${item.id}', -1)">-</button>
            <span>${cart[item.id] || 0}</span>
-           <button onclick="changeQty('${item.id}', 1)">+</button>
+           <button type="button" onclick="changeQty('${item.id}', 1)">+</button>
          </div>
        </div>
      `).join("");
@@ -1138,7 +1128,7 @@
        return `
          <div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)">
            <div><b>${item.label}</b> — <span class="note">Count: <b>${used}</b></span></div>
-           <button class="okbtn" onclick="recordNoPhoneStaffAdd('${item.kind}', '${item.label}')">Add (+1)</button>
+           <button type="button" class="okbtn" onclick="recordNoPhoneStaffAdd('${item.kind}', '${item.label}')">Add (+1)</button>
          </div>
        `;
      }).join("");
@@ -1152,11 +1142,11 @@
          <td>${c.time}</td>
          <td>${c.itemsText}</td>
          <td><b>₹${c.amount}</b></td>
-         <td><button class="secondary" onclick="openOrderQrModal('${c.orderId}')">Amount QR</button></td>
+         <td><button type="button" class="secondary" onclick="openOrderQrModal('${c.orderId}')">Amount QR</button></td>
          <td>
            ${c.status === "PAID"
              ? `<span class="ok">PAID</span>`
-             : `<span class="warn">PENDING</span> <button class="okbtn" onclick="markOrderPaid('${c.orderId}')">Confirm</button>`}
+             : `<span class="warn">PENDING</span> <button type="button" class="okbtn" onclick="markOrderPaid('${c.orderId}')">Confirm</button>`}
          </td>
        </tr>
      `).join("");
@@ -1182,10 +1172,8 @@
      document.getElementById("shopkeeperOrderSummary").textContent =
        `Orders: ${orders.length} | Paid: ₹${paidAmt} / Total: ₹${totalAmt}`;
      document.getElementById("shopkeeperOrdersBody").innerHTML = renderOrdersTableRows(orders);
- 
      const scans = state.staffScanFeed.filter(s => s.date === d);
      document.getElementById("shopkeeperStaffScanBody").innerHTML = renderStaffScanRows(scans);
- 
      renderMenuRows("shopkeeperMenuList", "shopkeeperCartTotal");
      renderNoPhoneRows("shopkeeperNoPhoneStaffMenu");
    }
@@ -1229,20 +1217,14 @@
      const parts = state.menu.filter(i => (cart[i.id] || 0) > 0).map(i => `${i.name} x${cart[i.id]}`);
      const orderId = "ORD-" + Date.now().toString().slice(-6);
      const order = {
-       orderId,
-       date: todayKey(),
-       time: new Date().toLocaleTimeString(),
-       itemsText: parts.join(", "),
-       amount: total,
-       source,
-       status: "PENDING"
+       orderId, date: todayKey(), time: new Date().toLocaleTimeString(),
+       itemsText: parts.join(", "), amount: total, source, status: "PENDING"
      };
      seenOrderIds.add(orderId);
-     localStorage.setItem("teaShopSeenOrders", JSON.stringify([...seenOrderIds].slice(-100)));
+     safeSet("teaShopSeenOrders", JSON.stringify([...seenOrderIds].slice(-100)));
      state.customerLogs.unshift(order);
      saveState();
      updateLastOrderBanner(order);
- 
      const fallback = document.getElementById("paymentFallbackBox");
      if (fallback) {
        fallback.classList.remove("hidden");
@@ -1301,7 +1283,7 @@
      const key = document.getElementById("newQuotaKey").value.trim().toLowerCase().replace(/[^a-z0-9_]/g, "_");
      const label = document.getElementById("newQuotaLabel").value.trim() || key;
      const limit = Math.max(0, Number(document.getElementById("newQuotaLimit").value || 0));
-     if (!key) return alert("Quota Key உள்ளிடவும் (எ.கா. vadai, juice).");
+     if (!key) return alert("Quota Key உள்ளிடவும்.");
      state.quota[key] = limit;
      state.quotaLabels[key] = label;
      saveState();
@@ -1394,7 +1376,6 @@
      const staffRows = Object.entries(state.staffLogs[d] || {});
      const quotaKeys = Object.keys(state.quota);
      const summaryKeys = [...new Set([...quotaKeys, ...NO_PHONE_ITEMS.map(i => i.kind)])];
- 
      const totalsByKey = {};
      summaryKeys.forEach(k => { totalsByKey[k] = 0; });
      staffRows.forEach(([, v]) => {
@@ -1403,13 +1384,11 @@
          totalsByKey[k] += Number(c[k] || (k === "teas" ? v.teas : k === "snacks" ? v.snacks : 0) || 0);
        });
      });
- 
      const custOrders = state.customerLogs.filter(c => c.date === d);
      const paidAmt = custOrders.filter(c => c.status === "PAID").reduce((s, c) => s + c.amount, 0);
      const totalAmt = custOrders.reduce((s, c) => s + c.amount, 0);
      const alertsToday = state.quotaAlerts.filter(a => a.date === d);
      const scansToday = state.staffScanFeed.filter(s => s.date === d);
- 
      const staffTotalsText = summaryKeys.map(k => `${state.quotaLabels[k] || k}: ${totalsByKey[k]}`).join(" | ");
      document.getElementById("overallBody").innerHTML = `
        <tr><td>Staff Usage Today</td><td>${staffTotalsText || "0"}</td></tr>
@@ -1417,7 +1396,6 @@
        <tr><td>Customer Orders Today</td><td>${custOrders.length}</td></tr>
        <tr><td>Paid Sales / Total Orders</td><td>₹${paidAmt} / ₹${totalAmt}</td></tr>
      `;
- 
      document.getElementById("staffReportBody").innerHTML = staffRows.length
        ? staffRows.map(([id, v]) => {
            const c = v.counts || {};
@@ -1431,9 +1409,7 @@
            return `<tr><td>${v.name}</td><td>${id}</td><td>${summary}</td></tr>`;
          }).join("")
        : `<tr><td colspan="3">இன்று ஸ்டாஃப் பதிவு இல்லை.</td></tr>`;
- 
      document.getElementById("adminStaffScanBody").innerHTML = renderStaffScanRows(scansToday);
- 
      document.getElementById("quotaAlertBody").innerHTML = alertsToday.length
        ? alertsToday.map(a => `
            <tr>
@@ -1441,33 +1417,29 @@
              <td><b>${a.staffName}</b> (${a.staffId})</td>
              <td>${a.label}</td>
              <td class="danger">${a.used}/${a.limit}</td>
-             <td>${a.acked ? `<span class="ok">ACKED</span>` : `<button class="dangerbtn" onclick="ackQuotaAlert('${a.id}')">Ack</button>`}</td>
+             <td>${a.acked ? `<span class="ok">ACKED</span>` : `<button type="button" class="dangerbtn" onclick="ackQuotaAlert('${a.id}')">Ack</button>`}</td>
            </tr>
          `).join("")
        : `<tr><td colspan="5">இன்று எல்லை மீறிய அலர்ட் இல்லை.</td></tr>`;
- 
      document.getElementById("customerReportBody").innerHTML = renderOrdersTableRows(custOrders);
- 
      document.getElementById("upiIdInput").value = state.upiId || "";
- 
      document.getElementById("quotaInputsList").innerHTML = quotaKeys.map(k => `
        <label>${state.quotaLabels[k] || k} (${k}):
          <input type="number" id="quota_${k}" min="0" value="${state.quota[k]}" style="width:75px" />
        </label>
      `).join("");
- 
      document.getElementById("adminMenuList").innerHTML = state.menu.map(m => `
        <div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)">
          <div><b>${m.name}</b> — ₹${m.price} <span class="note">(${m.category || "item"}${m.quotaKey ? ", quota: " + m.quotaKey : ""})</span></div>
          <div class="row">
-           <button class="secondary" onclick="editMenuItem('${m.id}')">Edit</button>
-           <button class="warnbtn" onclick="deleteMenuItem('${m.id}')">Delete</button>
+           <button type="button" class="secondary" onclick="editMenuItem('${m.id}')">Edit</button>
+           <button type="button" class="warnbtn" onclick="deleteMenuItem('${m.id}')">Delete</button>
          </div>
        </div>
      `).join("");
    }
  
-   const savedLang = localStorage.getItem("teaShopLang");
+   const savedLang = safeGet("teaShopLang");
    if (savedLang && I18N[savedLang]) document.getElementById("langSelect").value = savedLang;
    document.getElementById("langSelect").addEventListener("change", applyLanguage);
    applyLanguage();
